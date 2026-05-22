@@ -1,0 +1,32 @@
+/* Modern Glassmorphism Cards */
+.card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    transition: all 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+}
+
+/* Match Score Colors */
+.match-score-80 {
+    background: linear-gradient(45deg, #10B981, #34D399);
+}
+
+.match-score-60 {
+    background: linear-gradient(45deg, #F59E0B, #FBBF24);
+}
+
+.match-score-40 {
+    background: linear-gradient(45deg, #EF4444, #F87171);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .hero h1 {
+        font-size: 2rem;
+    }
+}

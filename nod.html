@@ -1,0 +1,2425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NestMate — Find Your Perfect Roommate</title>
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+/* ════════════════════════════════════════════
+   DESIGN TOKENS
+════════════════════════════════════════════ */
+:root {
+  --c-bg: #0a0b0f;
+  --c-surface: #12141a;
+  --c-surface2: #1a1d26;
+  --c-surface3: #21253a;
+  --c-border: rgba(255,255,255,0.07);
+  --c-border2: rgba(255,255,255,0.12);
+  --c-p: #6366f1;
+  --c-p2: #8b5cf6;
+  --c-p3: #a78bfa;
+  --c-accent: #06d6a0;
+  --c-accent2: #f72585;
+  --c-gold: #f59e0b;
+  --c-text: #e8eaf0;
+  --c-muted: #6b7280;
+  --c-muted2: #9ca3af;
+  --grad-p: linear-gradient(135deg, var(--c-p), var(--c-p2));
+  --grad-accent: linear-gradient(135deg, var(--c-accent), #00b4d8);
+  --grad-love: linear-gradient(135deg, #f72585, #b5179e);
+  --grad-gold: linear-gradient(135deg, #f59e0b, #ef4444);
+  --shadow-glow: 0 0 40px rgba(99,102,241,0.15);
+  --shadow-card: 0 24px 48px rgba(0,0,0,0.6);
+  --r-xl: 24px;
+  --r-lg: 18px;
+  --r-md: 12px;
+  --r-sm: 8px;
+  --font-h: 'Clash Display', sans-serif;
+  --font-b: 'Plus Jakarta Sans', sans-serif;
+}
+
+*,*::before,*::after { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-b);
+  background: var(--c-bg);
+  color: var(--c-text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,h2,h3,h4,h5,h6 { font-family: var(--font-h); }
+
+/* ════════════════════════════════════════════
+   ANIMATED BACKGROUND
+════════════════════════════════════════════ */
+.noise-overlay {
+  position: fixed; inset: 0; z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+.orb {
+  position: fixed; border-radius: 50%; pointer-events: none; z-index: 0;
+  filter: blur(80px); opacity: 0.12;
+  animation: orbFloat 12s ease-in-out infinite alternate;
+}
+.orb-1 { width:600px; height:600px; background: var(--c-p); top:-200px; left:-200px; animation-delay: 0s; }
+.orb-2 { width:500px; height:500px; background: var(--c-accent2); bottom:-200px; right:-200px; animation-delay: -4s; }
+.orb-3 { width:400px; height:400px; background: var(--c-accent); top:40%; left:40%; animation-delay: -8s; }
+
+@keyframes orbFloat {
+  0% { transform: translate(0,0) scale(1); }
+  100% { transform: translate(40px,30px) scale(1.1); }
+}
+
+/* ════════════════════════════════════════════
+   SCREENS
+════════════════════════════════════════════ */
+.screen { display:none; min-height:100vh; position:relative; z-index:1; }
+.screen.active { display:block; }
+
+/* ════════════════════════════════════════════
+   AUTH SCREEN
+════════════════════════════════════════════ */
+#authScreen.active {
+  display: flex; align-items: center; justify-content: center; min-height:100vh;
+}
+
+.auth-container {
+  width: 100%; max-width: 480px;
+  padding: 16px;
+  animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes slideUp {
+  from { opacity:0; transform: translateY(40px); }
+  to { opacity:1; transform: translateY(0); }
+}
+
+.auth-card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border2);
+  border-radius: 32px;
+  padding: 48px 40px;
+  box-shadow: var(--shadow-card), var(--shadow-glow);
+  position: relative;
+  overflow: hidden;
+}
+.auth-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: var(--grad-p);
+}
+
+.auth-logo {
+  display: flex; align-items: center; gap: 14px;
+  margin-bottom: 40px;
+}
+.auth-logo-icon {
+  width: 56px; height: 56px; border-radius: 18px;
+  background: var(--grad-p);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px;
+  box-shadow: 0 8px 24px rgba(99,102,241,0.4);
+}
+.auth-logo h1 {
+  font-size: 26px; font-weight: 700; color: white;
+  letter-spacing: -0.5px;
+}
+.auth-logo h1 span { color: var(--c-p3); }
+
+.auth-headline { margin-bottom: 32px; }
+.auth-headline h2 { font-size: 22px; color: white; margin-bottom: 6px; }
+.auth-headline p { font-size: 14px; color: var(--c-muted2); }
+
+.seg-control {
+  display: flex; gap: 4px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--c-border);
+  border-radius: 14px; padding: 5px;
+  margin-bottom: 28px;
+}
+.seg-btn {
+  flex: 1; padding: 10px;
+  border: none; border-radius: 10px;
+  font-family: var(--font-b); font-weight: 500; font-size: 13.5px;
+  cursor: pointer; transition: all 0.25s;
+  background: transparent; color: var(--c-muted);
+}
+.seg-btn.active {
+  background: var(--grad-p);
+  color: white;
+  box-shadow: 0 4px 14px rgba(99,102,241,0.35);
+}
+
+.input-group-fancy { position: relative; margin-bottom: 14px; }
+.input-icon {
+  position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+  color: var(--c-muted); font-size: 16px; pointer-events: none;
+}
+.fancy-input {
+  width: 100%;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--c-border2);
+  border-radius: 14px;
+  padding: 13px 16px 13px 44px;
+  color: white; font-size: 14.5px;
+  font-family: var(--font-b);
+  outline: none; transition: all 0.2s;
+}
+.fancy-input::placeholder { color: var(--c-muted); }
+.fancy-input:focus {
+  border-color: rgba(99,102,241,0.6);
+  background: rgba(99,102,241,0.06);
+  box-shadow: 0 0 0 3px rgba(99,102,241,0.12);
+}
+
+.reg-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+.btn-primary {
+  width: 100%; padding: 15px;
+  background: var(--grad-p);
+  border: none; border-radius: 14px;
+  color: white; font-family: var(--font-h); font-weight: 600; font-size: 16px;
+  cursor: pointer; transition: all 0.25s; margin-top: 8px;
+  box-shadow: 0 8px 24px rgba(99,102,241,0.3);
+  letter-spacing: 0.3px;
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(99,102,241,0.45); }
+.btn-primary:active { transform: translateY(0); }
+
+.btn-ghost {
+  width: 100%; padding: 13px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--c-border2);
+  border-radius: 14px;
+  color: var(--c-muted2); font-family: var(--font-b); font-weight: 500; font-size: 14px;
+  cursor: pointer; transition: all 0.2s; margin-top: 10px;
+}
+.btn-ghost:hover { background: rgba(255,255,255,0.08); color: white; }
+
+.divider {
+  display: flex; align-items: center; gap: 12px;
+  margin: 18px 0; color: var(--c-muted); font-size: 12px;
+}
+.divider::before, .divider::after {
+  content: ''; flex: 1; height: 1px; background: var(--c-border);
+}
+
+.auth-error {
+  background: rgba(247,37,133,0.1);
+  border: 1px solid rgba(247,37,133,0.3);
+  border-radius: 12px; padding: 11px 14px;
+  color: #fb7185; font-size: 13px; margin-bottom: 14px;
+  display: none;
+}
+
+/* ════════════════════════════════════════════
+   APP SCREEN LAYOUT
+════════════════════════════════════════════ */
+#appScreen.active { display:flex; flex-direction:column; }
+
+/* TOPBAR */
+.topbar {
+  background: rgba(18,20,26,0.92);
+  backdrop-filter: blur(24px) saturate(180%);
+  border-bottom: 1px solid var(--c-border);
+  padding: 12px 20px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 100;
+}
+.topbar-brand { display: flex; align-items: center; gap: 10px; }
+.brand-icon {
+  width: 38px; height: 38px; border-radius: 11px;
+  background: var(--grad-p);
+  display: flex; align-items: center; justify-content: center; font-size: 18px;
+  box-shadow: 0 4px 12px rgba(99,102,241,0.3);
+}
+.brand-name {
+  font-family: var(--font-h); font-weight: 700; font-size: 19px;
+  color: white; letter-spacing: -0.3px;
+}
+.brand-name span { color: var(--c-p3); }
+
+.topbar-right { display: flex; gap: 8px; align-items: center; }
+.tbar-btn {
+  width: 38px; height: 38px; border-radius: 11px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--c-border);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--c-muted2); cursor: pointer; position: relative;
+  transition: all 0.2s; font-size: 16px;
+}
+.tbar-btn:hover { background: rgba(99,102,241,0.12); color: var(--c-p3); border-color: rgba(99,102,241,0.3); }
+.notif-dot {
+  position: absolute; top: -3px; right: -3px;
+  width: 14px; height: 14px; border-radius: 50%;
+  border: 2px solid var(--c-bg);
+  background: var(--c-accent2);
+  font-size: 8px; color: white;
+  display: none; align-items: center; justify-content: center; font-weight: 700;
+}
+
+/* NAV BAR */
+.nav-bar {
+  background: rgba(18,20,26,0.95);
+  backdrop-filter: blur(24px);
+  border-top: 1px solid var(--c-border);
+  display: flex; padding: 0 4px;
+  position: sticky; bottom: 0; z-index: 100;
+}
+.nav-item {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; padding: 12px 4px 10px;
+  cursor: pointer; position: relative;
+  color: var(--c-muted); font-size: 10.5px; font-weight: 500;
+  transition: all 0.2s; gap: 3px;
+  border-top: 2px solid transparent;
+}
+.nav-item i { font-size: 20px; }
+.nav-item.active {
+  color: var(--c-p3);
+  border-top-color: var(--c-p);
+}
+.nav-item.active i { color: var(--c-p); }
+
+/* CONTENT AREA */
+.app-content { flex: 1; overflow-y: auto; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* SECTION HEADER */
+.section-head {
+  padding: 20px 20px 0;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.section-head h2 {
+  font-size: 20px; color: white; font-weight: 700; letter-spacing: -0.3px;
+}
+.section-head .sub { font-size: 12.5px; color: var(--c-muted); }
+
+/* ════════════════════════════════════════════
+   DASHBOARD TAB
+════════════════════════════════════════════ */
+#panel-dashboard { padding: 20px; }
+
+.hero-banner {
+  background: var(--grad-p);
+  border-radius: var(--r-xl);
+  padding: 24px 22px;
+  margin-bottom: 20px;
+  position: relative; overflow: hidden;
+  box-shadow: 0 16px 40px rgba(99,102,241,0.3);
+}
+.hero-banner::after {
+  content: '🏠';
+  position: absolute; right: -10px; bottom: -16px;
+  font-size: 100px; opacity: 0.18;
+}
+.hero-banner h3 {
+  font-size: 22px; color: white; margin-bottom: 4px; letter-spacing: -0.3px;
+}
+.hero-banner p { font-size: 13.5px; color: rgba(255,255,255,0.75); }
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(255,255,255,0.18); border-radius: 30px;
+  padding: 6px 12px; font-size: 12px; color: white;
+  margin-bottom: 12px;
+}
+.pulse-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--c-accent);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.5);opacity:0.6} }
+
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+.stat-tile {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-lg);
+  padding: 16px;
+  display: flex; align-items: center; gap: 13px;
+  transition: all 0.25s; cursor: default;
+}
+.stat-tile:hover { border-color: var(--c-border2); transform: translateY(-2px); }
+.stat-icon {
+  width: 44px; height: 44px; border-radius: 13px;
+  display: flex; align-items: center; justify-content: center; font-size: 20px;
+  flex-shrink: 0;
+}
+.stat-val { font-size: 24px; font-weight: 700; color: white; font-family: var(--font-h); line-height: 1; }
+.stat-lbl { font-size: 11.5px; color: var(--c-muted); margin-top: 2px; }
+
+.section-label {
+  font-family: var(--font-h); font-size: 15px; font-weight: 600;
+  color: white; margin-bottom: 14px; letter-spacing: -0.2px;
+  display: flex; align-items: center; gap: 8px;
+}
+.section-label .count-badge {
+  background: rgba(99,102,241,0.2); color: var(--c-p3);
+  font-size: 11px; padding: 2px 8px; border-radius: 20px;
+  font-family: var(--font-b); font-weight: 600;
+}
+
+.recent-matches-row {
+  display: flex; gap: 14px;
+  overflow-x: auto; padding-bottom: 12px;
+  scrollbar-width: none; margin-bottom: 20px;
+}
+.recent-matches-row::-webkit-scrollbar { display: none; }
+.recent-avatar-item {
+  display: flex; flex-direction: column; align-items: center; gap: 7px;
+  cursor: pointer; flex-shrink: 0;
+}
+.recent-avatar {
+  width: 66px; height: 66px; border-radius: 20px;
+  background-size: cover; background-position: center;
+  background-color: var(--c-surface2);
+  border: 2.5px solid transparent;
+  background-clip: padding-box;
+  position: relative;
+  transition: all 0.25s;
+}
+.recent-avatar::before {
+  content: '';
+  position: absolute; inset: -3px;
+  border-radius: 22px;
+  background: var(--grad-p);
+  z-index: -1;
+}
+.recent-avatar-item:hover .recent-avatar { transform: translateY(-4px) scale(1.05); }
+.recent-avatar-name { font-size: 11px; color: var(--c-muted2); font-weight: 500; }
+
+.progress-card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-lg);
+  padding: 18px 20px;
+  margin-bottom: 16px;
+}
+.progress-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.progress-head h4 { font-size: 14px; color: white; font-weight: 600; }
+.progress-pct { font-size: 14px; font-weight: 700; color: var(--c-p3); }
+.progress-track {
+  height: 8px; border-radius: 4px;
+  background: rgba(255,255,255,0.06);
+  overflow: hidden; margin-bottom: 10px;
+}
+.progress-fill {
+  height: 100%; border-radius: 4px;
+  background: var(--grad-p);
+  transition: width 0.8s cubic-bezier(0.16,1,0.3,1);
+}
+.progress-tips { font-size: 12px; color: var(--c-muted); }
+
+/* Activity feed */
+.activity-feed { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+.activity-item {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-md);
+  padding: 13px 16px;
+  display: flex; align-items: center; gap: 12px;
+}
+.activity-avatar-sm {
+  width: 38px; height: 38px; border-radius: 10px;
+  background-size: cover; background-position: center;
+  background-color: var(--c-surface3);
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+.activity-text { flex: 1; min-width: 0; }
+.activity-text strong { font-size: 13px; color: white; font-weight: 600; }
+.activity-text p { font-size: 12px; color: var(--c-muted); margin-top: 2px; }
+.activity-time { font-size: 11px; color: var(--c-muted); flex-shrink: 0; }
+
+/* ════════════════════════════════════════════
+   DISCOVER / CARDS TAB
+════════════════════════════════════════════ */
+#panel-discover { padding: 20px; }
+
+.discover-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 20px;
+}
+.discover-header h2 { font-size: 20px; color: white; }
+.filter-btn {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border2);
+  border-radius: 10px; padding: 8px 14px;
+  color: var(--c-muted2); font-size: 13px; font-weight: 500;
+  cursor: pointer; transition: all 0.2s;
+}
+.filter-btn:hover { border-color: rgba(99,102,241,0.4); color: var(--c-p3); }
+
+.card-stack {
+  position: relative; width: 100%; max-width: 400px;
+  height: 530px; margin: 0 auto;
+}
+
+.roommate-card {
+  position: absolute; inset: 0;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border2);
+  border-radius: 28px;
+  overflow: hidden; cursor: grab;
+  box-shadow: var(--shadow-card);
+  transition: box-shadow 0.2s;
+  user-select: none; touch-action: none;
+}
+.roommate-card:active { cursor: grabbing; }
+.roommate-card.dragging { transition: none; }
+
+.card-photo-area {
+  width: 100%; height: 300px; position: relative;
+  overflow: hidden;
+}
+.card-photo {
+  width: 100%; height: 100%;
+  object-fit: cover; display: block;
+  background: linear-gradient(135deg, var(--c-surface2), var(--c-surface3));
+  transition: transform 0.4s ease;
+}
+.card-photo-placeholder {
+  width: 100%; height: 100%;
+  background: linear-gradient(135deg, var(--c-surface2), var(--c-surface3));
+  display: flex; align-items: center; justify-content: center; font-size: 90px;
+}
+.card-photo-overlay {
+  position: absolute; bottom: 0; left: 0; right: 0; height: 140px;
+  background: linear-gradient(to top, rgba(10,11,15,0.95), transparent);
+}
+
+.card-match-badge {
+  position: absolute; top: 14px; right: 14px;
+  background: rgba(6,214,160,0.15);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(6,214,160,0.4);
+  color: var(--c-accent);
+  border-radius: 30px; padding: 7px 14px;
+  font-family: var(--font-h); font-weight: 600; font-size: 13px;
+  display: flex; align-items: center; gap: 5px;
+}
+
+.card-content { padding: 18px 20px 20px; }
+.card-name { font-size: 22px; color: white; font-weight: 700; letter-spacing: -0.3px; margin-bottom: 2px; }
+.card-loc { font-size: 13px; color: var(--c-muted2); margin-bottom: 10px;
+  display: flex; align-items: center; gap: 5px; }
+.card-bio { font-size: 13.5px; color: var(--c-muted2); line-height: 1.5; margin-bottom: 12px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 5px 11px; border-radius: 20px;
+  font-size: 11.5px; font-weight: 500; margin: 2px;
+}
+.chip-p { background: rgba(99,102,241,0.12); color: var(--c-p3); border: 1px solid rgba(99,102,241,0.2); }
+.chip-g { background: rgba(6,214,160,0.1); color: var(--c-accent); border: 1px solid rgba(6,214,160,0.2); }
+.chip-a { background: rgba(245,158,11,0.1); color: var(--c-gold); border: 1px solid rgba(245,158,11,0.2); }
+
+.swipe-stamp {
+  position: absolute; top: 50px; pointer-events: none;
+  font-family: var(--font-h); font-weight: 700; font-size: 38px;
+  padding: 8px 16px; border-radius: 12px; opacity: 0;
+  transition: opacity 0.1s; border: 4px solid;
+}
+.stamp-like { right: 20px; color: var(--c-accent); border-color: var(--c-accent); transform: rotate(15deg); }
+.stamp-nope { left: 20px; color: var(--c-accent2); border-color: var(--c-accent2); transform: rotate(-15deg); }
+
+.no-more {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  height: 100%; color: var(--c-muted); gap: 14px; text-align: center;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: 28px; padding: 32px;
+}
+.no-more i { font-size: 52px; color: var(--c-p); }
+.no-more h4 { color: var(--c-muted2); font-size: 18px; }
+.no-more p { font-size: 13px; }
+
+.action-row {
+  display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 20px;
+}
+.action-btn {
+  display: flex; align-items: center; justify-content: center;
+  border: none; cursor: pointer; transition: all 0.25s;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+}
+.btn-nope {
+  width: 60px; height: 60px; border-radius: 50%;
+  background: var(--c-surface2);
+  border: 1.5px solid rgba(247,37,133,0.3);
+  color: var(--c-accent2); font-size: 22px;
+}
+.btn-nope:hover { background: rgba(247,37,133,0.12); transform: scale(1.1); }
+.btn-like {
+  width: 74px; height: 74px; border-radius: 50%;
+  background: var(--grad-accent);
+  color: white; font-size: 28px;
+}
+.btn-like:hover { transform: scale(1.12); box-shadow: 0 12px 30px rgba(6,214,160,0.4); }
+.btn-super {
+  width: 54px; height: 54px; border-radius: 50%;
+  background: var(--c-surface2);
+  border: 1.5px solid rgba(245,158,11,0.3);
+  color: var(--c-gold); font-size: 20px;
+}
+.btn-super:hover { background: rgba(245,158,11,0.12); transform: scale(1.1); }
+
+/* Budget pill */
+.budget-pill {
+  position: absolute; bottom: 14px; left: 14px;
+  background: rgba(18,20,26,0.85); backdrop-filter: blur(10px);
+  border: 1px solid var(--c-border2);
+  border-radius: 20px; padding: 5px 12px;
+  font-size: 13px; color: white; font-weight: 600;
+}
+
+/* ════════════════════════════════════════════
+   MATCHES TAB
+════════════════════════════════════════════ */
+#panel-matches { padding: 20px; }
+
+.match-card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-lg);
+  padding: 16px;
+  display: flex; align-items: center; gap: 14px;
+  margin-bottom: 12px; cursor: pointer;
+  transition: all 0.25s;
+}
+.match-card:hover {
+  border-color: rgba(99,102,241,0.35);
+  box-shadow: 0 8px 24px rgba(99,102,241,0.08);
+  transform: translateY(-2px);
+}
+.match-img {
+  width: 58px; height: 58px; border-radius: 17px;
+  background-size: cover; background-position: center;
+  background-color: var(--c-surface2); flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 28px;
+  position: relative;
+}
+.match-online {
+  position: absolute; bottom: 2px; right: 2px;
+  width: 11px; height: 11px; border-radius: 50%;
+  background: var(--c-accent);
+  border: 2px solid var(--c-surface);
+}
+.match-info { flex: 1; min-width: 0; }
+.match-name { font-size: 15px; color: white; font-weight: 700; font-family: var(--font-h); }
+.match-sub { font-size: 12.5px; color: var(--c-muted2); margin-top: 2px; }
+.match-tags { margin-top: 7px; display: flex; flex-wrap: wrap; gap: 4px; }
+.match-score-ring {
+  flex-shrink: 0;
+  width: 52px; height: 52px; position: relative;
+}
+.ring-text {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-h); font-weight: 700; font-size: 13px; color: white;
+}
+.match-score-ring svg { transform: rotate(-90deg); }
+
+.empty-state {
+  text-align: center; padding: 48px 24px; color: var(--c-muted);
+}
+.empty-state i { font-size: 52px; margin-bottom: 14px; display: block; }
+.empty-state h4 { color: var(--c-muted2); font-size: 17px; margin-bottom: 6px; }
+.empty-state p { font-size: 13px; }
+
+/* ════════════════════════════════════════════
+   MESSAGES TAB
+════════════════════════════════════════════ */
+#panel-messages { }
+#chatListView { padding: 20px; }
+
+.chat-item {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-lg);
+  padding: 14px 16px;
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 10px; cursor: pointer;
+  transition: all 0.25s;
+}
+.chat-item:hover { border-color: rgba(99,102,241,0.3); transform: translateX(4px); }
+.chat-img {
+  width: 50px; height: 50px; border-radius: 15px;
+  background-size: cover; background-position: center;
+  background-color: var(--c-surface2); flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 24px;
+}
+.chat-meta { flex: 1; min-width: 0; }
+.chat-name { font-size: 14px; color: white; font-weight: 600; }
+.chat-preview { font-size: 12.5px; color: var(--c-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+.chat-right { text-align: right; flex-shrink: 0; }
+.chat-time { font-size: 11px; color: var(--c-muted); }
+.unread-pill {
+  background: var(--grad-p); color: white;
+  font-size: 10px; font-weight: 700;
+  padding: 2px 7px; border-radius: 10px; margin-top: 5px; display: inline-block;
+}
+
+/* CHAT VIEW */
+#chatView { display: none; flex-direction: column; height: calc(100vh - 130px); }
+#chatView.active { display: flex; }
+
+.chat-hdr {
+  background: rgba(18,20,26,0.95);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--c-border);
+  padding: 14px 16px;
+  display: flex; align-items: center; gap: 12px;
+  position: sticky; top: 0; z-index: 10;
+}
+.chat-back {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--c-border);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--c-p3); font-size: 16px;
+  flex-shrink: 0; transition: all 0.2s;
+}
+.chat-back:hover { background: rgba(99,102,241,0.12); }
+.chat-hdr-avatar {
+  width: 42px; height: 42px; border-radius: 12px;
+  background-size: cover; background-position: center;
+  background-color: var(--c-surface2); flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 20px;
+}
+.chat-hdr-info .hdr-name { font-size: 15px; color: white; font-weight: 700; font-family: var(--font-h); }
+.chat-hdr-info .hdr-sub { font-size: 12px; color: var(--c-muted); }
+.online-badge {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 11px; color: var(--c-accent); margin-top: 1px;
+}
+
+.msgs-area {
+  flex: 1; overflow-y: auto; padding: 16px 16px 8px;
+  display: flex; flex-direction: column; gap: 8px;
+  background: var(--c-bg);
+}
+.msgs-area::-webkit-scrollbar { width: 4px; }
+.msgs-area::-webkit-scrollbar-track { background: transparent; }
+.msgs-area::-webkit-scrollbar-thumb { background: var(--c-surface2); border-radius: 4px; }
+
+.bubble {
+  max-width: 74%; padding: 11px 15px;
+  border-radius: 20px; font-size: 14px; line-height: 1.5;
+}
+.bubble.sent {
+  background: var(--grad-p);
+  color: white; margin-left: auto;
+  border-bottom-right-radius: 4px;
+  box-shadow: 0 4px 12px rgba(99,102,241,0.25);
+}
+.bubble.recv {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  color: var(--c-text); margin-right: auto;
+  border-bottom-left-radius: 4px;
+}
+.msg-time { font-size: 10.5px; color: var(--c-muted); margin-top: 3px; }
+
+.typing-indicator {
+  display: flex; align-items: center; gap: 4px;
+  padding: 12px 16px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: 20px; border-bottom-left-radius: 4px;
+  width: fit-content;
+}
+.typing-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--c-muted);
+  animation: typingBounce 1.4s ease-in-out infinite;
+}
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes typingBounce {
+  0%,80%,100% { transform: translateY(0); }
+  40% { transform: translateY(-6px); }
+}
+
+.input-bar {
+  background: rgba(18,20,26,0.96);
+  backdrop-filter: blur(20px);
+  border-top: 1px solid var(--c-border);
+  padding: 10px 14px;
+  display: flex; gap: 10px; align-items: center;
+}
+.msg-input {
+  flex: 1;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border2);
+  border-radius: 22px;
+  padding: 11px 18px; color: var(--c-text);
+  font-size: 14px; font-family: var(--font-b); outline: none;
+  transition: all 0.2s;
+}
+.msg-input::placeholder { color: var(--c-muted); }
+.msg-input:focus { border-color: rgba(99,102,241,0.5); box-shadow: 0 0 0 3px rgba(99,102,241,0.1); }
+.send-btn {
+  width: 44px; height: 44px; border-radius: 50%; border: none;
+  background: var(--grad-p);
+  color: white; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; flex-shrink: 0;
+  transition: all 0.2s;
+  box-shadow: 0 4px 12px rgba(99,102,241,0.3);
+}
+.send-btn:hover { transform: scale(1.1); box-shadow: 0 6px 18px rgba(99,102,241,0.4); }
+.attach-btn {
+  width: 40px; height: 40px; border-radius: 50%; border: none;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--c-border);
+  color: var(--c-muted2); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px; flex-shrink: 0; transition: all 0.2s;
+}
+.attach-btn:hover { color: var(--c-p3); border-color: rgba(99,102,241,0.3); }
+
+/* ════════════════════════════════════════════
+   PROFILE TAB
+════════════════════════════════════════════ */
+#panel-profile { padding: 20px; }
+
+.profile-hero {
+  border-radius: var(--r-xl);
+  padding: 28px 24px 24px;
+  margin-bottom: 20px;
+  text-align: center;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  position: relative; overflow: hidden;
+}
+.profile-hero::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 100px;
+  background: var(--grad-p); opacity: 0.12;
+}
+.profile-avatar-wrap {
+  position: relative; display: inline-block; margin-bottom: 14px;
+}
+.profile-avatar {
+  width: 88px; height: 88px; border-radius: 24px;
+  background: var(--grad-p);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 44px; margin: 0 auto;
+  border: 3px solid rgba(255,255,255,0.15);
+  position: relative; z-index: 1;
+}
+.profile-edit-badge {
+  position: absolute; bottom: -6px; right: -6px;
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--grad-p);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; color: white;
+  border: 2px solid var(--c-surface);
+  cursor: pointer; z-index: 2;
+}
+.profile-name { font-size: 22px; color: white; font-weight: 700; letter-spacing: -0.3px; }
+.profile-uname { font-size: 13px; color: var(--c-muted2); margin-top: 3px; }
+
+.stats-row { display: flex; gap: 10px; margin-top: 18px; }
+.stat-box {
+  flex: 1; background: rgba(255,255,255,0.04);
+  border: 1px solid var(--c-border);
+  border-radius: 14px; padding: 14px 10px; text-align: center;
+}
+.stat-box .val { font-size: 24px; font-weight: 700; color: white; font-family: var(--font-h); line-height: 1; }
+.stat-box .lbl { font-size: 11px; color: var(--c-muted); margin-top: 4px; }
+
+.form-card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-lg);
+  padding: 20px; margin-bottom: 14px;
+}
+.form-card-title {
+  font-size: 14px; color: white; font-weight: 600;
+  margin-bottom: 18px; font-family: var(--font-h);
+  display: flex; align-items: center; gap: 8px;
+}
+.form-card-title i { color: var(--c-p3); }
+
+.field { margin-bottom: 14px; }
+.field label { font-size: 12.5px; color: var(--c-muted2); font-weight: 500; display: block; margin-bottom: 7px; }
+.field input, .field textarea {
+  width: 100%;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--c-border2);
+  border-radius: 12px;
+  padding: 11px 14px; color: var(--c-text);
+  font-size: 14px; font-family: var(--font-b); outline: none;
+  transition: all 0.2s;
+}
+.field input::placeholder, .field textarea::placeholder { color: var(--c-muted); }
+.field input:focus, .field textarea:focus {
+  border-color: rgba(99,102,241,0.5);
+  background: rgba(99,102,241,0.05);
+}
+.field textarea { resize: vertical; min-height: 80px; }
+
+.budget-display {
+  display: flex; justify-content: space-between;
+  font-size: 12px; color: var(--c-muted); margin-bottom: 10px;
+}
+.budget-display .current-budget {
+  font-weight: 700; color: var(--c-p3); font-size: 14px;
+}
+input[type=range] {
+  width: 100%; -webkit-appearance: none; height: 6px;
+  border-radius: 3px; background: var(--c-surface3); outline: none;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 20px; height: 20px;
+  border-radius: 50%; background: var(--c-p);
+  cursor: pointer; border: 3px solid var(--c-surface);
+  box-shadow: 0 0 0 2px rgba(99,102,241,0.4);
+}
+
+.pref-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.pref-tag {
+  padding: 7px 14px;
+  background: rgba(255,255,255,0.04);
+  border: 1.5px solid var(--c-border2);
+  border-radius: 20px; font-size: 12.5px;
+  color: var(--c-muted2); cursor: pointer;
+  transition: all 0.2s; font-weight: 500;
+}
+.pref-tag.sel {
+  background: rgba(99,102,241,0.12);
+  border-color: rgba(99,102,241,0.5);
+  color: var(--c-p3);
+}
+
+.btn-save {
+  width: 100%; padding: 14px;
+  background: var(--grad-p);
+  border: none; border-radius: 13px;
+  color: white; font-family: var(--font-h); font-weight: 600; font-size: 15px;
+  cursor: pointer; transition: all 0.25s; margin-top: 6px;
+  box-shadow: 0 8px 20px rgba(99,102,241,0.25);
+}
+.btn-save:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(99,102,241,0.35); }
+.btn-logout {
+  width: 100%; padding: 13px;
+  background: rgba(247,37,133,0.08);
+  border: 1px solid rgba(247,37,133,0.25);
+  border-radius: 13px;
+  color: var(--c-accent2); font-family: var(--font-b); font-weight: 500; font-size: 14px;
+  cursor: pointer; transition: all 0.2s; margin-top: 10px;
+}
+.btn-logout:hover { background: rgba(247,37,133,0.14); }
+
+/* ════════════════════════════════════════════
+   EXPLORE TAB (new feature)
+════════════════════════════════════════════ */
+#panel-explore { padding: 20px; }
+.search-bar {
+  display: flex; gap: 10px; margin-bottom: 20px;
+}
+.search-input {
+  flex: 1;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border2);
+  border-radius: 14px;
+  padding: 12px 16px 12px 42px; color: var(--c-text);
+  font-size: 14px; font-family: var(--font-b); outline: none;
+  transition: all 0.2s; position: relative;
+}
+.search-wrap { position: relative; flex: 1; }
+.search-wrap i {
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  color: var(--c-muted); font-size: 16px; pointer-events: none;
+}
+.search-input::placeholder { color: var(--c-muted); }
+.search-input:focus { border-color: rgba(99,102,241,0.5); }
+
+.filter-chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 20px; scrollbar-width: none; }
+.filter-chips::-webkit-scrollbar { display: none; }
+.filter-chip {
+  white-space: nowrap; padding: 7px 16px;
+  border-radius: 20px; font-size: 12.5px; font-weight: 500;
+  cursor: pointer; transition: all 0.2s;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border2);
+  color: var(--c-muted2);
+}
+.filter-chip.active {
+  background: rgba(99,102,241,0.15);
+  border-color: rgba(99,102,241,0.5);
+  color: var(--c-p3);
+}
+
+.explore-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.explore-card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-lg); overflow: hidden;
+  cursor: pointer; transition: all 0.25s;
+}
+.explore-card:hover { border-color: rgba(99,102,241,0.35); transform: translateY(-3px); box-shadow: 0 12px 24px rgba(0,0,0,0.4); }
+.explore-img {
+  width: 100%; height: 120px;
+  background-size: cover; background-position: center;
+  background-color: var(--c-surface2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 50px;
+  position: relative;
+}
+.explore-score {
+  position: absolute; bottom: 8px; right: 8px;
+  background: rgba(6,214,160,0.15); border: 1px solid rgba(6,214,160,0.4);
+  backdrop-filter: blur(8px);
+  color: var(--c-accent); font-size: 11px; font-weight: 700;
+  padding: 3px 8px; border-radius: 10px;
+}
+.explore-info { padding: 12px 14px; }
+.explore-name { font-size: 14px; color: white; font-weight: 600; font-family: var(--font-h); margin-bottom: 3px; }
+.explore-sub { font-size: 11.5px; color: var(--c-muted); }
+
+/* ════════════════════════════════════════════
+   MATCH CELEBRATION
+════════════════════════════════════════════ */
+.celebration-overlay {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(10,11,15,0.9);
+  backdrop-filter: blur(12px);
+  display: none; align-items: center; justify-content: center;
+  padding: 24px;
+}
+.celebration-overlay.show { display: flex; }
+
+.cel-card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border2);
+  border-radius: 32px;
+  padding: 44px 36px;
+  text-align: center;
+  box-shadow: var(--shadow-card), 0 0 60px rgba(99,102,241,0.2);
+  max-width: 340px; width: 100%;
+  position: relative; overflow: hidden;
+  animation: celPop 0.5s cubic-bezier(0.16,1,0.3,1);
+}
+.cel-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: var(--grad-p);
+}
+@keyframes celPop {
+  from { opacity:0; transform: scale(0.7); }
+  to { opacity:1; transform: scale(1); }
+}
+
+.cel-avatars {
+  display: flex; justify-content: center; gap: -10px;
+  margin-bottom: 20px;
+}
+.cel-avatar {
+  width: 68px; height: 68px; border-radius: 20px;
+  background-size: cover; background-position: center;
+  background-color: var(--c-surface2);
+  border: 3px solid var(--c-surface);
+  display: flex; align-items: center; justify-content: center; font-size: 32px;
+}
+.cel-heart {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--grad-love);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; margin: 0 -6px; z-index: 1;
+  box-shadow: 0 4px 12px rgba(247,37,133,0.4);
+  animation: heartBeat 0.8s ease-in-out infinite alternate;
+}
+@keyframes heartBeat { from { transform: scale(1); } to { transform: scale(1.15); } }
+
+.cel-title { font-size: 26px; color: white; font-weight: 700; margin-bottom: 8px; }
+.cel-sub { font-size: 14px; color: var(--c-muted2); margin-bottom: 28px; }
+.cel-btn {
+  width: 100%; padding: 14px;
+  border: none; border-radius: 14px;
+  font-family: var(--font-h); font-weight: 600; font-size: 15px;
+  cursor: pointer; transition: all 0.25s; margin-bottom: 10px;
+}
+.cel-btn-primary {
+  background: var(--grad-p); color: white;
+  box-shadow: 0 8px 20px rgba(99,102,241,0.3);
+}
+.cel-btn-primary:hover { transform: translateY(-2px); }
+.cel-btn-ghost {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--c-border2);
+  color: var(--c-muted2);
+}
+.cel-btn-ghost:hover { background: rgba(255,255,255,0.08); color: white; }
+
+/* ════════════════════════════════════════════
+   FILTER MODAL (new)
+════════════════════════════════════════════ */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 150;
+  background: rgba(10,11,15,0.85);
+  backdrop-filter: blur(8px);
+  display: none; align-items: flex-end; justify-content: center;
+  padding: 0;
+}
+.modal-overlay.show { display: flex; }
+.modal-sheet {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border2);
+  border-radius: 28px 28px 0 0;
+  padding: 28px 24px 36px;
+  width: 100%; max-width: 540px;
+  animation: sheetUp 0.35s cubic-bezier(0.16,1,0.3,1);
+}
+@keyframes sheetUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+.sheet-handle {
+  width: 40px; height: 4px; border-radius: 2px;
+  background: var(--c-border2); margin: 0 auto 24px;
+}
+.sheet-title { font-size: 18px; color: white; font-weight: 700; margin-bottom: 20px; }
+.range-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.range-label { font-size: 13px; color: var(--c-muted2); }
+.range-val { font-size: 14px; color: var(--c-p3); font-weight: 700; }
+.sheet-field { margin-bottom: 20px; }
+.sheet-field label { font-size: 12.5px; color: var(--c-muted); display: block; margin-bottom: 8px; }
+.btn-apply {
+  width: 100%; padding: 14px;
+  background: var(--grad-p); border: none; border-radius: 14px;
+  color: white; font-family: var(--font-h); font-weight: 600; font-size: 15px;
+  cursor: pointer; margin-top: 8px;
+  box-shadow: 0 8px 20px rgba(99,102,241,0.25);
+}
+
+/* ════════════════════════════════════════════
+   TOAST
+════════════════════════════════════════════ */
+.toast-wrap {
+  position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%);
+  z-index: 300; display: flex; flex-direction: column; gap: 8px;
+  pointer-events: none; width: auto; max-width: calc(100% - 32px);
+}
+.toast {
+  background: var(--c-surface2);
+  border: 1px solid var(--c-border2);
+  border-radius: 14px; padding: 12px 20px;
+  color: white; font-size: 13.5px; font-weight: 500;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+  animation: toastIn 0.35s cubic-bezier(0.16,1,0.3,1) forwards;
+  white-space: nowrap;
+}
+.toast.out { animation: toastOut 0.3s ease forwards; }
+@keyframes toastIn { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+@keyframes toastOut { to{opacity:0;transform:translateY(8px)} }
+
+/* ════════════════════════════════════════════
+   CONFETTI
+════════════════════════════════════════════ */
+.confetti-piece {
+  position: fixed; width: 10px; height: 10px;
+  border-radius: 2px; pointer-events: none;
+  z-index: 999;
+  animation: confettiFall 2.5s ease-in forwards;
+}
+@keyframes confettiFall {
+  0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+
+/* ════════════════════════════════════════════
+   MISC
+════════════════════════════════════════════ */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--c-surface2); border-radius: 3px; }
+
+::selection { background: rgba(99,102,241,0.3); }
+
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+@keyframes fadeInUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+.fade-in { animation: fadeIn 0.4s ease; }
+.fade-in-up { animation: fadeInUp 0.4s cubic-bezier(0.16,1,0.3,1); }
+
+/* Skeleton loading */
+.skeleton {
+  background: linear-gradient(90deg, var(--c-surface2) 25%, var(--c-surface3) 50%, var(--c-surface2) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 8px;
+}
+@keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+/* Glow text */
+.glow { text-shadow: 0 0 30px rgba(99,102,241,0.5); }
+
+@media(max-width:420px) {
+  .auth-card { padding: 36px 24px; }
+  .reg-row { grid-template-columns: 1fr; }
+  .explore-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="noise-overlay"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<!-- ════════════════ AUTH SCREEN ════════════════ -->
+<div class="screen active" id="authScreen">
+  <div class="auth-container">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="auth-logo-icon">🏡</div>
+        <h1>Nest<span>Mate</span></h1>
+      </div>
+      <div class="auth-headline">
+        <h2>Find your perfect roommate</h2>
+        <p>Smart matching • Real connections • Dream home</p>
+      </div>
+
+      <div class="seg-control">
+        <button class="seg-btn active" onclick="switchAuth('login')">Sign In</button>
+        <button class="seg-btn" onclick="switchAuth('register')">Create Account</button>
+      </div>
+
+      <div class="auth-error" id="authError"></div>
+
+      <!-- Login -->
+      <div id="loginForm">
+        <div class="input-group-fancy">
+          <i class="bi bi-envelope input-icon"></i>
+          <input class="fancy-input" type="email" id="loginEmail" placeholder="Email address" onkeydown="if(event.key==='Enter')doLogin()">
+        </div>
+        <div class="input-group-fancy">
+          <i class="bi bi-lock input-icon"></i>
+          <input class="fancy-input" type="password" id="loginPassword" placeholder="Password" onkeydown="if(event.key==='Enter')doLogin()">
+        </div>
+        <button class="btn-primary" onclick="doLogin()">Sign In →</button>
+        <div class="divider">or</div>
+        <button class="btn-ghost" onclick="demoLogin()">✨ Try Demo Account</button>
+      </div>
+
+      <!-- Register -->
+      <div id="registerForm" style="display:none;">
+        <div class="reg-row">
+          <div class="input-group-fancy">
+            <i class="bi bi-person input-icon"></i>
+            <input class="fancy-input" type="text" id="regFirst" placeholder="First name">
+          </div>
+          <div class="input-group-fancy">
+            <i class="bi bi-person input-icon"></i>
+            <input class="fancy-input" type="text" id="regLast" placeholder="Last name">
+          </div>
+        </div>
+        <div class="input-group-fancy">
+          <i class="bi bi-at input-icon"></i>
+          <input class="fancy-input" type="text" id="regUsername" placeholder="Username">
+        </div>
+        <div class="input-group-fancy">
+          <i class="bi bi-envelope input-icon"></i>
+          <input class="fancy-input" type="email" id="regEmail" placeholder="Email address">
+        </div>
+        <div class="input-group-fancy">
+          <i class="bi bi-lock input-icon"></i>
+          <input class="fancy-input" type="password" id="regPassword" placeholder="Password (min 6 chars)">
+        </div>
+        <button class="btn-primary" onclick="doRegister()">Create Account →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ APP SCREEN ════════════════ -->
+<div class="screen" id="appScreen">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-brand">
+      <div class="brand-icon">🏡</div>
+      <span class="brand-name">Nest<span>Mate</span></span>
+    </div>
+    <div class="topbar-right">
+      <div class="tbar-btn" onclick="showNotifications()" title="Notifications">
+        <i class="bi bi-bell"></i>
+        <span class="notif-dot" id="notifDot">3</span>
+      </div>
+      <div class="tbar-btn" onclick="goToTab('profile')" title="Profile">
+        <i class="bi bi-person-circle"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="app-content">
+
+    <!-- ── DASHBOARD ── -->
+    <div id="panel-dashboard" class="tab-panel active fade-in">
+      <div style="padding:20px;">
+        <!-- Hero -->
+        <div class="hero-banner" id="heroBanner">
+          <div class="hero-badge"><span class="pulse-dot"></span> Active Now</div>
+          <h3 id="dashGreeting">Hello! 👋</h3>
+          <p>Here's what's happening with your search today.</p>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+          <div class="stat-tile">
+            <div class="stat-icon" style="background:rgba(99,102,241,0.12);">❤️</div>
+            <div><div class="stat-val" id="dashMatches">0</div><div class="stat-lbl">Matches</div></div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-icon" style="background:rgba(6,214,160,0.1);">👁️</div>
+            <div><div class="stat-val" id="dashViews">0</div><div class="stat-lbl">Profile Views</div></div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-icon" style="background:rgba(245,158,11,0.1);">👍</div>
+            <div><div class="stat-val" id="dashLikes">0</div><div class="stat-lbl">Likes Given</div></div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-icon" style="background:rgba(247,37,133,0.1);">💬</div>
+            <div><div class="stat-val" id="dashMsgs">0</div><div class="stat-lbl">Messages</div></div>
+          </div>
+        </div>
+
+        <!-- Recent Matches -->
+        <div class="section-label">
+          Recent Matches <span class="count-badge" id="matchCountBadge">0</span>
+        </div>
+        <div class="recent-matches-row" id="dashRecentMatches">
+          <div style="color:var(--c-muted);font-size:13px;padding:10px 0;">Start swiping to find matches!</div>
+        </div>
+
+        <!-- Profile Completion -->
+        <div class="progress-card">
+          <div class="progress-head">
+            <h4>Profile Strength</h4>
+            <span class="progress-pct" id="dashPct">20%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="dashBar" style="width:20%"></div>
+          </div>
+          <p class="progress-tips" id="dashTips">Add your bio, location and preferences to get better matches.</p>
+        </div>
+
+        <!-- Activity Feed -->
+        <div class="section-label">Recent Activity</div>
+        <div class="activity-feed" id="activityFeed">
+          <div class="activity-item">
+            <div class="activity-avatar-sm">🎉</div>
+            <div class="activity-text"><strong>Welcome to NestMate!</strong><p>Start discovering your perfect roommate.</p></div>
+            <span class="activity-time">Now</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── DISCOVER ── -->
+    <div id="panel-discover" class="tab-panel">
+      <div style="padding:20px;">
+        <div class="discover-header">
+          <h2 style="font-size:20px;color:white;">Discover</h2>
+          <button class="filter-btn" onclick="openFilter()">
+            <i class="bi bi-sliders"></i> Filter
+          </button>
+        </div>
+
+        <div class="card-stack" id="cardStack">
+          <div class="no-more" id="noMoreCards" style="display:none;">
+            <i class="bi bi-check-circle-fill"></i>
+            <h4>You've seen everyone!</h4>
+            <p>Check back later for new roommates</p>
+            <button class="btn-primary" style="width:auto;padding:10px 24px;margin-top:12px;" onclick="resetCards()">Refresh Cards</button>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button class="action-btn btn-nope" onclick="swipeAction('nope')" title="Pass">
+            <i class="bi bi-x-lg"></i>
+          </button>
+          <button class="action-btn btn-like" onclick="swipeAction('like')" title="Like">
+            <i class="bi bi-heart-fill"></i>
+          </button>
+          <button class="action-btn btn-super" onclick="swipeAction('super')" title="Super Like">
+            <i class="bi bi-star-fill"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── MATCHES ── -->
+    <div id="panel-matches" class="tab-panel">
+      <div style="padding:20px;">
+        <div class="section-head" style="padding:0 0 16px;">
+          <div>
+            <h2>Matches</h2>
+            <div class="sub" id="matchSubtitle">People who liked you back</div>
+          </div>
+        </div>
+        <div id="matchesList"></div>
+      </div>
+    </div>
+
+    <!-- ── MESSAGES ── -->
+    <div id="panel-messages" class="tab-panel" style="padding:0;">
+      <div id="chatListView">
+        <div style="padding:20px 20px 0;">
+          <h2 style="font-size:20px;color:white;margin-bottom:16px;">Messages</h2>
+        </div>
+        <div style="padding:0 20px 20px;" id="chatList"></div>
+      </div>
+      <div id="chatView">
+        <div class="chat-hdr">
+          <div class="chat-back" onclick="closeChatView()"><i class="bi bi-arrow-left"></i></div>
+          <div class="chat-hdr-avatar" id="chatHdrAvatar"></div>
+          <div class="chat-hdr-info">
+            <div class="hdr-name" id="chatHdrName">Chat</div>
+            <div class="online-badge"><span class="pulse-dot"></span> Active now</div>
+          </div>
+          <div style="margin-left:auto;" class="tbar-btn" onclick="viewProfile(activeChatId)">
+            <i class="bi bi-person"></i>
+          </div>
+        </div>
+        <div class="msgs-area" id="msgsArea"></div>
+        <div class="input-bar">
+          <button class="attach-btn"><i class="bi bi-paperclip"></i></button>
+          <input class="msg-input" id="msgInput" placeholder="Message…" onkeydown="if(event.key==='Enter')sendMsg()">
+          <button class="send-btn" onclick="sendMsg()"><i class="bi bi-send-fill"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── EXPLORE ── -->
+    <div id="panel-explore" class="tab-panel">
+      <div style="padding:20px;">
+        <h2 style="font-size:20px;color:white;margin-bottom:16px;">Explore</h2>
+        <div class="search-bar">
+          <div class="search-wrap">
+            <i class="bi bi-search"></i>
+            <input class="search-input" id="exploreSearch" placeholder="Search by name or location…" oninput="renderExplore()">
+          </div>
+        </div>
+        <div class="filter-chips" id="filterChips">
+          <div class="filter-chip active" data-f="all" onclick="setExploreFilter('all',this)">All</div>
+          <div class="filter-chip" data-f="non-smoker" onclick="setExploreFilter('non-smoker',this)">🚭 Non-Smoker</div>
+          <div class="filter-chip" data-f="pet-friendly" onclick="setExploreFilter('pet-friendly',this)">🐾 Pet Friendly</div>
+          <div class="filter-chip" data-f="quiet" onclick="setExploreFilter('quiet',this)">🤫 Quiet</div>
+          <div class="filter-chip" data-f="social" onclick="setExploreFilter('social',this)">🎉 Social</div>
+          <div class="filter-chip" data-f="wfh" onclick="setExploreFilter('wfh',this)">💻 WFH</div>
+          <div class="filter-chip" data-f="fitness" onclick="setExploreFilter('fitness',this)">🏋️ Fitness</div>
+          <div class="filter-chip" data-f="night-owl" onclick="setExploreFilter('night-owl',this)">🦉 Night Owl</div>
+        </div>
+        <div class="explore-grid" id="exploreGrid"></div>
+      </div>
+    </div>
+
+    <!-- ── PROFILE ── -->
+    <div id="panel-profile" class="tab-panel">
+      <div style="padding:20px;">
+        <div class="profile-hero">
+          <div class="profile-avatar-wrap">
+            <div class="profile-avatar" id="profileAvatar">👤</div>
+            <div class="profile-edit-badge"><i class="bi bi-pencil"></i></div>
+          </div>
+          <div class="profile-name" id="profileName">Your Name</div>
+          <div class="profile-uname" id="profileUname">@username</div>
+          <div class="stats-row">
+            <div class="stat-box"><div class="val" id="pStatMatches">0</div><div class="lbl">Matches</div></div>
+            <div class="stat-box"><div class="val" id="pStatLikes">0</div><div class="lbl">Likes</div></div>
+            <div class="stat-box"><div class="val" id="pStatMsgs">0</div><div class="lbl">Messages</div></div>
+          </div>
+        </div>
+
+        <div class="form-card">
+          <div class="form-card-title"><i class="bi bi-person-badge"></i> About You</div>
+          <div class="field">
+            <label>Bio</label>
+            <textarea id="profileBio" placeholder="Tell potential roommates about yourself…"></textarea>
+          </div>
+          <div class="field">
+            <label>Location / Area</label>
+            <input type="text" id="profileLocation" placeholder="e.g. Downtown, Mumbai">
+          </div>
+        </div>
+
+        <div class="form-card">
+          <div class="form-card-title"><i class="bi bi-currency-dollar"></i> Budget</div>
+          <div class="budget-display">
+            <span>$200</span>
+            <span class="current-budget" id="budgetVal">$700</span>
+            <span>$3000</span>
+          </div>
+          <input type="range" id="profileBudget" min="200" max="3000" value="700"
+            oninput="document.getElementById('budgetVal').textContent='$'+this.value">
+        </div>
+
+        <div class="form-card">
+          <div class="form-card-title"><i class="bi bi-heart"></i> Lifestyle Preferences</div>
+          <div class="pref-grid" id="prefGrid">
+            <span class="pref-tag" data-p="non-smoker">🚭 Non-Smoker</span>
+            <span class="pref-tag" data-p="pet-friendly">🐾 Pet Friendly</span>
+            <span class="pref-tag" data-p="quiet">🤫 Quiet</span>
+            <span class="pref-tag" data-p="social">🎉 Social</span>
+            <span class="pref-tag" data-p="early-bird">🌅 Early Bird</span>
+            <span class="pref-tag" data-p="night-owl">🦉 Night Owl</span>
+            <span class="pref-tag" data-p="fitness">🏋️ Fitness</span>
+            <span class="pref-tag" data-p="cooking">🍳 Cooking</span>
+            <span class="pref-tag" data-p="wfh">💻 WFH</span>
+            <span class="pref-tag" data-p="veg">🥗 Vegetarian</span>
+            <span class="pref-tag" data-p="music">🎵 Music Lover</span>
+            <span class="pref-tag" data-p="gaming">🎮 Gamer</span>
+          </div>
+        </div>
+
+        <button class="btn-save" onclick="saveProfile()"><i class="bi bi-check2-circle"></i> Save Profile</button>
+        <button class="btn-logout" onclick="doLogout()"><i class="bi bi-box-arrow-right"></i> Sign Out</button>
+        <div style="height:20px;"></div>
+      </div>
+    </div>
+
+  </div><!-- /app-content -->
+
+  <!-- NAV BAR -->
+  <div class="nav-bar">
+    <div class="nav-item active" id="tab-dashboard" onclick="goToTab('dashboard')">
+      <i class="bi bi-grid-1x2-fill"></i><span>Home</span>
+    </div>
+    <div class="nav-item" id="tab-discover" onclick="goToTab('discover')">
+      <i class="bi bi-layers-fill"></i><span>Discover</span>
+    </div>
+    <div class="nav-item" id="tab-matches" onclick="goToTab('matches')">
+      <i class="bi bi-heart-fill"></i><span>Matches</span>
+    </div>
+    <div class="nav-item" id="tab-messages" onclick="goToTab('messages')">
+      <i class="bi bi-chat-dots-fill"></i>
+      <span>Messages</span>
+      <span class="notif-dot" id="msgBadge" style="position:absolute;top:8px;right:8px;">!</span>
+    </div>
+    <div class="nav-item" id="tab-explore" onclick="goToTab('explore')">
+      <i class="bi bi-compass-fill"></i><span>Explore</span>
+    </div>
+  </div>
+
+</div><!-- /appScreen -->
+
+<!-- MATCH CELEBRATION -->
+<div class="celebration-overlay" id="celebration">
+  <div class="cel-card">
+    <div class="cel-avatars">
+      <div class="cel-avatar" id="celAvatar1">👤</div>
+      <div class="cel-heart">❤️</div>
+      <div class="cel-avatar" id="celAvatar2">👤</div>
+    </div>
+    <div class="cel-title glow">It's a Match! 🎉</div>
+    <div class="cel-sub" id="celSub">You and someone liked each other!</div>
+    <button class="cel-btn cel-btn-primary" onclick="goToCelebrationChat()">💬 Send a Message</button>
+    <button class="cel-btn cel-btn-ghost" onclick="closeCelebration()">Keep Swiping</button>
+  </div>
+</div>
+
+<!-- FILTER MODAL -->
+<div class="modal-overlay" id="filterModal" onclick="closeFilter(event)">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Filter Roommates</div>
+    <div class="sheet-field">
+      <label>Max Budget: <strong id="filterBudgetVal" style="color:var(--c-p3)">$2000</strong></label>
+      <input type="range" id="filterBudget" min="200" max="3000" value="2000"
+        oninput="document.getElementById('filterBudgetVal').textContent='$'+this.value">
+    </div>
+    <div class="sheet-field">
+      <label>Minimum Match %: <strong id="filterScoreVal" style="color:var(--c-p3)">50%</strong></label>
+      <input type="range" id="filterScore" min="0" max="100" value="50"
+        oninput="document.getElementById('filterScoreVal').textContent=this.value+'%'">
+    </div>
+    <div class="sheet-field">
+      <label>Location</label>
+      <input type="text" id="filterLocation" placeholder="Any location" style="background:rgba(255,255,255,0.04);border:1px solid var(--c-border2);border-radius:12px;padding:11px 14px;color:var(--c-text);font-size:14px;font-family:var(--font-b);width:100%;outline:none;">
+    </div>
+    <button class="btn-apply" onclick="applyFilter()">Apply Filters</button>
+  </div>
+</div>
+
+<!-- PROFILE MODAL -->
+<div class="modal-overlay" id="profileModal" onclick="closeProfile(event)">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div id="profileModalContent"></div>
+    <button class="btn-ghost" style="width:100%;padding:14px;margin-top:16px;border-radius:14px;" onclick="document.getElementById('profileModal').classList.remove('show')">Close Profile</button>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+/* ════════════════════════════════════════════
+   DATA LAYER
+════════════════════════════════════════════ */
+const DB = {
+  getUsers()       { try{return JSON.parse(localStorage.getItem('nm_users')||'[]')}catch{return[]} },
+  saveUsers(u)     { localStorage.setItem('nm_users',JSON.stringify(u)); },
+  getSession()     { try{return JSON.parse(localStorage.getItem('nm_session')||'null')}catch{return null} },
+  setSession(s)    { localStorage.setItem('nm_session',JSON.stringify(s)); },
+  clearSession()   { localStorage.removeItem('nm_session'); },
+  getMessages()    { try{return JSON.parse(localStorage.getItem('nm_messages')||'[]')}catch{return[]} },
+  saveMessages(m)  { localStorage.setItem('nm_messages',JSON.stringify(m)); },
+  getUserById(id)  { return this.getUsers().find(u=>u.id===id); },
+  getCurrentUser() { const s=this.getSession(); if(!s)return null; return this.getUserById(s.userId); },
+  updateUser(upd)  {
+    const users=this.getUsers();
+    const i=users.findIndex(u=>u.id===upd.id);
+    if(i!==-1){users[i]=upd; this.saveUsers(users);}
+  }
+};
+
+/* ════════════════════════════════════════════
+   DEMO SEED DATA
+════════════════════════════════════════════ */
+function seedDemoUsers() {
+  const users = DB.getUsers();
+  if (users.some(u=>u.isDemo)) return;
+  const demos = [
+    { id:'d1', isDemo:true, username:'sarah_j', email:'sarah@demo.com', password:'demo123',
+      firstName:'Sarah', lastName:'Johnson', bio:'Clean, organized, loves cooking Italian. Early riser! Very easy to live with 🌞',
+      budget:850, location:'Downtown', preferences:['non-smoker','quiet','cooking','early-bird'],
+      likes:[], likedBy:[], matches:[], profileCompleted:true,
+      avatar:'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=300&h=300&fit=crop&crop=face' },
+    { id:'d2', isDemo:true, username:'mikec', email:'mike@demo.com', password:'demo123',
+      firstName:'Mike', lastName:'Chen', bio:'UX designer & night owl. Love my cat 🐱 and late-night gaming sessions. Super tidy!',
+      budget:650, location:'Midtown', preferences:['pet-friendly','social','night-owl','wfh','gaming'],
+      likes:[], likedBy:[], matches:[], profileCompleted:true,
+      avatar:'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&h=300&fit=crop&crop=face' },
+    { id:'d3', isDemo:true, username:'emily_d', email:'emily@demo.com', password:'demo123',
+      firstName:'Emily', lastName:'Davis', bio:'Yoga instructor & fitness enthusiast. Quiet mornings are sacred. Vegan chef on weekends 🥗',
+      budget:700, location:'East Side', preferences:['non-smoker','quiet','fitness','early-bird','veg'],
+      likes:[], likedBy:[], matches:[], profileCompleted:true,
+      avatar:'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=300&h=300&fit=crop&crop=face' },
+    { id:'d4', isDemo:true, username:'alex_r', email:'alex@demo.com', password:'demo123',
+      firstName:'Alex', lastName:'Rodriguez', bio:'High school teacher by day, bookworm by night. Very responsible, tidy, and considerate.',
+      budget:900, location:'Brooklyn', preferences:['quiet','non-smoker','early-bird','cooking'],
+      likes:[], likedBy:[], matches:[], profileCompleted:true,
+      avatar:'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=300&h=300&fit=crop&crop=face' },
+    { id:'d5', isDemo:true, username:'lisa_k', email:'lisa@demo.com', password:'demo123',
+      firstName:'Lisa', lastName:'Kim', bio:'Night-shift nurse. Love plants, baking, and a clean shared space. Super friendly! 🌿',
+      budget:750, location:'Williamsburg', preferences:['non-smoker','night-owl','cooking','quiet'],
+      likes:[], likedBy:[], matches:[], profileCompleted:true,
+      avatar:'https://images.unsplash.com/photo-1499951360447-b19be8fe80f5?w=300&h=300&fit=crop&crop=face' },
+    { id:'d6', isDemo:true, username:'james_w', email:'james@demo.com', password:'demo123',
+      firstName:'James', lastName:'Wilson', bio:'Software dev, gamer, very chill. Just need a clean common area and good WiFi 🖥️',
+      budget:800, location:'Downtown', preferences:['wfh','social','fitness','night-owl','gaming'],
+      likes:[], likedBy:[], matches:[], profileCompleted:true,
+      avatar:'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=300&h=300&fit=crop&crop=face' },
+    { id:'d7', isDemo:true, username:'priya_s', email:'priya@demo.com', password:'demo123',
+      firstName:'Priya', lastName:'Sharma', bio:'Data scientist & music lover 🎵. Vegetarian, clean, early bird. Love cooking Indian food!',
+      budget:720, location:'South Side', preferences:['non-smoker','quiet','veg','music','cooking','early-bird'],
+      likes:[], likedBy:[], matches:[], profileCompleted:true,
+      avatar:'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&h=300&fit=crop&crop=face' },
+    { id:'d8', isDemo:true, username:'jake_m', email:'jake@demo.com', password:'demo123',
+      firstName:'Jake', lastName:'Martinez', bio:'Creative director, very social, loves hosting dinner parties. Great cook! 🍕',
+      budget:950, location:'Uptown', preferences:['social','cooking','pet-friendly','music'],
+      likes:[], likedBy:[], matches:[], profileCompleted:true,
+      avatar:'https://images.unsplash.com/photo-1568602471122-7832951cc4c5?w=300&h=300&fit=crop&crop=face' }
+  ];
+  DB.saveUsers([...users, ...demos]);
+}
+
+/* ════════════════════════════════════════════
+   MATCHING ALGORITHM
+════════════════════════════════════════════ */
+function calcScore(u1, u2) {
+  let score = 0;
+  const diff = Math.abs((u1.budget||700)-(u2.budget||700));
+  score += Math.max(0, 35 - diff/20);
+  const p1=u1.preferences||[], p2=u2.preferences||[];
+  const common=p1.filter(p=>p2.includes(p)).length;
+  score += (common/Math.max(p1.length,p2.length,1))*50;
+  const l1=(u1.location||'').toLowerCase(), l2=(u2.location||'').toLowerCase();
+  if(l1&&l2&&(l1.includes(l2)||l2.includes(l1))) score+=15;
+  else if(l1&&l2) score+=5;
+  return Math.round(Math.min(100,score));
+}
+
+function getDiscoverPool(filters={}) {
+  const me = DB.getCurrentUser(); if(!me) return [];
+  const all = DB.getUsers();
+  return all.filter(u => {
+    if(u.id===me.id||!u.profileCompleted) return false;
+    if((me.likes||[]).includes(u.id)) return false;
+    if((me.passes||[]).includes(u.id)) return false;
+    const score=calcScore(me,u);
+    if(filters.minScore && score < filters.minScore) return false;
+    if(filters.maxBudget && u.budget > filters.maxBudget) return false;
+    if(filters.location && !(u.location||'').toLowerCase().includes(filters.location.toLowerCase())) return false;
+    return true;
+  }).map(u=>({...u, score:calcScore(me,u)})).sort((a,b)=>b.score-a.score);
+}
+
+/* ════════════════════════════════════════════
+   AUTH
+════════════════════════════════════════════ */
+let currentAuthMode = 'login';
+let celebrationTarget = null;
+let activeFilters = {};
+let currentExploreFilter = 'all';
+let activeChatId = null;
+let chatPollInterval = null;
+const replyScheduled = {};
+
+function switchAuth(mode) {
+  currentAuthMode = mode;
+  document.getElementById('loginForm').style.display = mode==='login'?'':'none';
+  document.getElementById('registerForm').style.display = mode==='register'?'':'none';
+  document.querySelectorAll('.seg-btn').forEach((b,i)=>{
+    b.classList.toggle('active',(i===0&&mode==='login')||(i===1&&mode==='register'));
+  });
+  clearAuthErr();
+}
+
+function showAuthErr(m) {
+  const e=document.getElementById('authError');
+  e.textContent=m; e.style.display='block';
+}
+function clearAuthErr() { document.getElementById('authError').style.display='none'; }
+
+function doLogin() {
+  const email=document.getElementById('loginEmail').value.trim();
+  const pass=document.getElementById('loginPassword').value;
+  if(!email||!pass) return showAuthErr('Please fill in all fields.');
+  const user=DB.getUsers().find(u=>u.email===email);
+  if(!user||user.password!==pass) return showAuthErr('Invalid email or password.');
+  DB.setSession({userId:user.id}); enterApp();
+}
+
+function doRegister() {
+  const first=document.getElementById('regFirst').value.trim();
+  const last=document.getElementById('regLast').value.trim();
+  const username=document.getElementById('regUsername').value.trim();
+  const email=document.getElementById('regEmail').value.trim();
+  const pass=document.getElementById('regPassword').value;
+  if(!first||!last||!username||!email||!pass) return showAuthErr('Please fill in all fields.');
+  if(pass.length<6) return showAuthErr('Password must be at least 6 characters.');
+  const users=DB.getUsers();
+  if(users.some(u=>u.email===email)) return showAuthErr('Email already registered.');
+  if(users.some(u=>u.username===username)) return showAuthErr('Username taken.');
+  const newUser={
+    id:'u'+Date.now(), isDemo:false, username, email, password:pass,
+    firstName:first, lastName:last, bio:'', budget:700, location:'',
+    preferences:[], likes:[], likedBy:[], matches:[], profileCompleted:true
+  };
+  users.push(newUser); DB.saveUsers(users);
+  DB.setSession({userId:newUser.id}); enterApp();
+}
+
+function demoLogin() {
+  let demoUser=DB.getUsers().find(u=>u.email==='demo@nestmate.app');
+  if(!demoUser) {
+    demoUser={
+      id:'demo_main', isDemo:false, username:'you', email:'demo@nestmate.app', password:'demo',
+      firstName:'You', lastName:'(Demo)',
+      bio:'Exploring NestMate! Looking for a clean, friendly roommate.',
+      budget:750, location:'Downtown',
+      preferences:['non-smoker','quiet','cooking'],
+      likes:[], likedBy:[], matches:[], profileCompleted:true
+    };
+    const users=DB.getUsers(); users.push(demoUser); DB.saveUsers(users);
+  }
+  DB.setSession({userId:demoUser.id}); enterApp();
+}
+
+function doLogout() {
+  DB.clearSession();
+  document.getElementById('appScreen').classList.remove('active');
+  document.getElementById('authScreen').classList.add('active');
+  toast('Signed out. See you soon! 👋');
+}
+
+/* ════════════════════════════════════════════
+   APP INIT
+════════════════════════════════════════════ */
+function enterApp() {
+  document.getElementById('authScreen').classList.remove('active');
+  document.getElementById('appScreen').classList.add('active');
+  clearAuthErr();
+  goToTab('dashboard');
+  renderCards();
+  renderMatches();
+  renderChatList();
+  renderProfileForm();
+}
+
+function goToTab(tab) {
+  document.querySelectorAll('.nav-item').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  const tabEl=document.getElementById('tab-'+tab);
+  if(tabEl) tabEl.classList.add('active');
+  const panelEl=document.getElementById('panel-'+tab);
+  if(panelEl) { panelEl.classList.add('active'); panelEl.classList.add('fade-in'); }
+  if(tab!=='messages') closeChatView();
+  if(tab==='dashboard') renderDashboard();
+  if(tab==='matches') renderMatches();
+  if(tab==='messages') { renderChatList(); document.getElementById('msgBadge').style.display='none'; }
+  if(tab==='discover') renderCards();
+  if(tab==='explore') renderExplore();
+  if(tab==='profile') renderProfileForm();
+}
+
+/* ════════════════════════════════════════════
+   DASHBOARD
+════════════════════════════════════════════ */
+function renderDashboard() {
+  const me=DB.getCurrentUser(); if(!me) return;
+  const hour=new Date().getHours();
+  const greeting=hour<12?'Good morning':hour<18?'Good afternoon':'Good evening';
+  document.getElementById('dashGreeting').textContent=`${hour<12?'Good morning':hour<18?'Good afternoon':'Good evening'}, ${me.firstName}! ${hour<12?'🌅':hour<18?'👋':'🌙'}`;
+
+  const matches=me.matches||[];
+  const likes=me.likes||[];
+  const msgs=DB.getMessages();
+  const views=(me.likedBy||[]).length*3+12;
+
+  document.getElementById('dashMatches').textContent=matches.length;
+  document.getElementById('dashViews').textContent=views;
+  document.getElementById('dashLikes').textContent=likes.length;
+  document.getElementById('dashMsgs').textContent=msgs.filter(m=>m.from===me.id||m.to===me.id).length;
+  document.getElementById('matchCountBadge').textContent=matches.length;
+
+  // Profile completion
+  let pct=20;
+  if(me.bio&&me.bio.length>10) pct+=30;
+  if(me.preferences&&me.preferences.length>2) pct+=30;
+  if(me.location) pct+=20;
+  document.getElementById('dashPct').textContent=pct+'%';
+  document.getElementById('dashBar').style.width=pct+'%';
+  const tips=['Add your bio to attract matches.','Add preferences to find better matches!','Add your location for local matches.','Your profile is complete! 🎉'];
+  document.getElementById('dashTips').textContent=pct<50?tips[0]:pct<70?tips[1]:pct<90?tips[2]:tips[3];
+
+  // Recent matches
+  const rm=document.getElementById('dashRecentMatches');
+  if(matches.length===0) {
+    rm.innerHTML='<div style="color:var(--c-muted);font-size:13px;padding:8px 0;">Swipe to find your first match!</div>';
+  } else {
+    rm.innerHTML=[...matches].reverse().slice(0,8).map(id=>{
+      const u=DB.getUserById(id); if(!u) return '';
+      const bg=u.avatar?`url('${u.avatar}') center/cover`:`var(--c-surface2)`;
+      return `<div class="recent-avatar-item" onclick="openChat('${u.id}')">
+        <div class="recent-avatar" style="background:${bg};"></div>
+        <span class="recent-avatar-name">${u.firstName}</span>
+      </div>`;
+    }).join('');
+  }
+
+  // Activity
+  const feed=document.getElementById('activityFeed');
+  const items=[];
+  if(matches.length>0) {
+    const u=DB.getUserById(matches[matches.length-1]);
+    if(u) items.push(`<div class="activity-item"><div class="activity-avatar-sm" style="background:${u.avatar?`url('${u.avatar}') center/cover`:'var(--c-surface3)'};background-size:cover;"></div><div class="activity-text"><strong>Matched with ${u.firstName}!</strong><p>You both liked each other 🎉</p></div><span class="activity-time">Today</span></div>`);
+  }
+  if(likes.length>0) items.push(`<div class="activity-item"><div class="activity-avatar-sm">👍</div><div class="activity-text"><strong>You liked ${likes.length} profile${likes.length>1?'s':''}</strong><p>Keep swiping!</p></div><span class="activity-time">Today</span></div>`);
+  items.push(`<div class="activity-item"><div class="activity-avatar-sm">⭐</div><div class="activity-text"><strong>Profile active</strong><p>People can find and like you.</p></div><span class="activity-time">Now</span></div>`);
+  feed.innerHTML=items.join('');
+}
+
+/* ════════════════════════════════════════════
+   CARDS / SWIPE
+════════════════════════════════════════════ */
+let cards=[], currentIdx=0;
+
+function renderCards() {
+  cards=getDiscoverPool(activeFilters);
+  currentIdx=0;
+  const stack=document.getElementById('cardStack');
+  const noMore=document.getElementById('noMoreCards');
+  stack.innerHTML=''; stack.appendChild(noMore);
+  if(cards.length===0){noMore.style.display='flex';return;}
+  noMore.style.display='none';
+  const show=Math.min(3,cards.length);
+  for(let i=show-1;i>=0;i--) buildCard(cards[i],i);
+}
+
+function buildCard(user,idx,prepend=false) {
+  const stack=document.getElementById('cardStack');
+  const card=document.createElement('div');
+  card.className='roommate-card';
+  card.dataset.uid=user.id;
+  card.style.zIndex=cards.length-idx;
+  const visIdx=Math.min(2,idx);
+  const scale=1-(visIdx*0.04); const ty=visIdx*10;
+  card.style.transform=`scale(${scale}) translateY(${ty}px)`;
+  card.style.transition='transform 0.3s ease';
+
+  const prefs=(user.preferences||[]).slice(0,3).map(p=>{
+    const map={
+      'non-smoker':'🚭 Non-smoker','pet-friendly':'🐾 Pet Friendly','quiet':'🤫 Quiet',
+      'social':'🎉 Social','early-bird':'🌅 Early Bird','night-owl':'🦉 Night Owl',
+      'fitness':'🏋️ Fitness','cooking':'🍳 Cooking','wfh':'💻 WFH',
+      'veg':'🥗 Vegetarian','music':'🎵 Music','gaming':'🎮 Gamer'
+    };
+    return `<span class="chip chip-p">${map[p]||p}</span>`;
+  }).join('');
+
+  const scoreColor=user.score>80?'var(--c-accent)':user.score>60?'var(--c-gold)':'var(--c-p3)';
+
+  card.innerHTML=`
+    <div class="card-photo-area">
+      ${user.avatar
+        ?`<img class="card-photo" src="${user.avatar}" alt="${user.firstName}" onerror="this.parentElement.innerHTML='<div class=\\'card-photo-placeholder\\'>👤</div>'">`
+        :`<div class="card-photo-placeholder">👤</div>`}
+      <div class="card-photo-overlay"></div>
+      <div class="card-match-badge" style="border-color:rgba(${scoreColor===user.score>80?'6,214,160':'245,158,11'},0.4);">
+        <i class="bi bi-stars"></i> ${user.score}% match
+      </div>
+      <div class="budget-pill">💰 $${user.budget}/mo</div>
+    </div>
+    <div class="swipe-stamp stamp-like">LIKE ✓</div>
+    <div class="swipe-stamp stamp-nope">NOPE ✗</div>
+    <div class="card-content">
+      <div class="card-name">${user.firstName} ${user.lastName}</div>
+      <div class="card-loc"><i class="bi bi-geo-alt-fill" style="color:var(--c-p3)"></i>${user.location||'Location not set'}</div>
+      <div class="card-bio">${user.bio||'No bio yet.'}</div>
+      <div>${prefs}</div>
+    </div>`;
+
+  attachDrag(card,user.id);
+  if(prepend) stack.insertBefore(card,stack.firstChild);
+  else stack.insertBefore(card,stack.querySelector('#noMoreCards'));
+}
+
+function attachDrag(card,uid) {
+  let startX,startY,curX=0,curY=0,isDrag=false;
+  const onStart=e=>{
+    e.preventDefault();
+    startX=e.touches?e.touches[0].clientX:e.clientX;
+    startY=e.touches?e.touches[0].clientY:e.clientY;
+    curX=0; curY=0; isDrag=false;
+    card.classList.add('dragging');
+  };
+  const onMove=e=>{
+    if(!card.classList.contains('dragging')) return;
+    e.preventDefault();
+    const nx=e.touches?e.touches[0].clientX:e.clientX;
+    const ny=e.touches?e.touches[0].clientY:e.clientY;
+    curX=nx-startX; curY=ny-startY;
+    if(Math.abs(curX)>5) isDrag=true;
+    const rot=curX/20; const threshold=0.35;
+    card.style.transform=`translateX(${curX}px) translateY(${curY}px) rotate(${rot}deg)`;
+    const likeEl=card.querySelector('.stamp-like');
+    const nopeEl=card.querySelector('.stamp-nope');
+    if(likeEl) likeEl.style.opacity=Math.min(1,curX/80*1.5);
+    if(nopeEl) nopeEl.style.opacity=Math.min(1,-curX/80*1.5);
+  };
+  const onEnd=e=>{
+    card.classList.remove('dragging');
+    const likeEl=card.querySelector('.stamp-like');
+    const nopeEl=card.querySelector('.stamp-nope');
+    if(likeEl) likeEl.style.opacity=0;
+    if(nopeEl) nopeEl.style.opacity=0;
+    if(curX>100) { doSwipe(card,uid,'like'); return; }
+    if(curX<-100) { doSwipe(card,uid,'nope'); return; }
+    card.style.transition='transform 0.5s cubic-bezier(0.175,0.885,0.32,1.275)';
+    card.style.transform='scale(1) translateY(0)';
+    setTimeout(()=>card.style.transition='',500);
+  };
+  card.addEventListener('mousedown',onStart);
+  card.addEventListener('touchstart',onStart,{passive:false});
+  document.addEventListener('mousemove',onMove);
+  document.addEventListener('touchmove',onMove,{passive:false});
+  document.addEventListener('mouseup',onEnd);
+  document.addEventListener('touchend',onEnd);
+}
+
+function swipeAction(direction) {
+  const stack=document.getElementById('cardStack');
+  const cardElements=Array.from(stack.querySelectorAll('.roommate-card')).filter(c=>c.style.pointerEvents!=='none');
+  if(cardElements.length===0) return;
+  const topCard=cardElements[cardElements.length-1];
+  doSwipe(topCard,topCard.dataset.uid,direction);
+}
+
+function doSwipe(card,uid,direction) {
+  const fly=direction==='like'?600:direction==='super'?0:-600;
+  const flyY=direction==='super'?-600:0;
+  card.style.transition='transform 0.45s cubic-bezier(0.55,0,1,0.45), opacity 0.45s ease';
+  card.style.transform=`translateX(${fly}px) translateY(${flyY}px) rotate(${direction==='like'?30:direction==='super'?0:-30}deg)`;
+  card.style.opacity='0';
+  card.style.pointerEvents='none';
+  setTimeout(()=>{card.remove(); updateStackStyles(); loadNextCard();}, 450);
+
+  if(direction==='like'||direction==='super') handleLike(uid, direction==='super');
+  else handlePass(uid);
+}
+
+function handlePass(uid) {
+  const me=DB.getCurrentUser(); if(!me) return;
+  const users=DB.getUsers();
+  const meIdx=users.findIndex(u=>u.id===me.id);
+  if(!users[meIdx].passes) users[meIdx].passes=[];
+  if(!users[meIdx].passes.includes(uid)) users[meIdx].passes.push(uid);
+  DB.saveUsers(users);
+  toast('Passed 👋');
+}
+
+function handleLike(uid, isSuper=false) {
+  const me=DB.getCurrentUser(); if(!me) return;
+  const other=DB.getUserById(uid); if(!other) return;
+  const users=DB.getUsers();
+  const meIdx=users.findIndex(u=>u.id===me.id);
+  const otherIdx=users.findIndex(u=>u.id===uid);
+  if(!users[meIdx].likes) users[meIdx].likes=[];
+  if(!users[meIdx].likes.includes(uid)) users[meIdx].likes.push(uid);
+  if(!users[otherIdx].likedBy) users[otherIdx].likedBy=[];
+  if(!users[otherIdx].likedBy.includes(me.id)) users[otherIdx].likedBy.push(me.id);
+
+  let isMatch=(users[otherIdx].likes||[]).includes(me.id);
+  if(!isMatch && users[otherIdx].isDemo) {
+    if(isSuper || Math.random()>0.4) {
+      if(!users[otherIdx].likes) users[otherIdx].likes=[];
+      users[otherIdx].likes.push(me.id);
+      isMatch=true;
+    }
+  }
+  if(isMatch) {
+    if(!users[meIdx].matches) users[meIdx].matches=[];
+    if(!users[otherIdx].matches) users[otherIdx].matches=[];
+    if(!users[meIdx].matches.includes(uid)) users[meIdx].matches.push(uid);
+    if(!users[otherIdx].matches.includes(me.id)) users[otherIdx].matches.push(me.id);
+    DB.saveUsers(users);
+    celebrationTarget=uid;
+    setTimeout(()=>showCelebration(other),500);
+  } else {
+    DB.saveUsers(users);
+    toast(isSuper?`⭐ Super liked ${other.firstName}!`:`Liked ${other.firstName}! 💜`);
+  }
+}
+
+function updateStackStyles() {
+  const stack=document.getElementById('cardStack');
+  const remaining=stack.querySelectorAll('.roommate-card');
+  remaining.forEach((c,i)=>{
+    const ri=remaining.length-1-i;
+    const scale=1-(ri*0.04); const ty=ri*10;
+    c.style.transition='transform 0.35s ease';
+    c.style.transform=`scale(${scale}) translateY(${ty}px)`;
+    setTimeout(()=>c.style.transition='',350);
+  });
+}
+
+function loadNextCard() {
+  const stack=document.getElementById('cardStack');
+  currentIdx++;
+  const nextLoadIdx=currentIdx+2;
+  if(nextLoadIdx<cards.length) {
+    buildCard(cards[nextLoadIdx],nextLoadIdx,true);
+  }
+  const remaining=stack.querySelectorAll('.roommate-card').length;
+  if(remaining===0) { document.getElementById('noMoreCards').style.display='flex'; return; }
+  document.getElementById('noMoreCards').style.display='none';
+}
+
+function resetCards() {
+  const me=DB.getCurrentUser(); if(!me) return;
+  const users=DB.getUsers();
+  const idx=users.findIndex(u=>u.id===me.id);
+  users[idx].likes=[]; users[idx].passes=[]; DB.saveUsers(users);
+  activeFilters={}; renderCards();
+  toast('Cards refreshed! ✨');
+}
+
+/* ════════════════════════════════════════════
+   FILTER
+════════════════════════════════════════════ */
+function openFilter() { document.getElementById('filterModal').classList.add('show'); }
+function closeFilter(e) { if(e.target.id==='filterModal') document.getElementById('filterModal').classList.remove('show'); }
+function applyFilter() {
+  activeFilters={
+    maxBudget:parseInt(document.getElementById('filterBudget').value)||3000,
+    minScore:parseInt(document.getElementById('filterScore').value)||0,
+    location:document.getElementById('filterLocation').value.trim()||''
+  };
+  document.getElementById('filterModal').classList.remove('show');
+  renderCards(); toast('Filters applied! 🎯');
+}
+
+/* ════════════════════════════════════════════
+   MATCHES
+════════════════════════════════════════════ */
+function renderMatches() {
+  const me=DB.getCurrentUser(); if(!me) return;
+  const matches=me.matches||[];
+  const list=document.getElementById('matchesList');
+  document.getElementById('matchSubtitle').textContent=`${matches.length} mutual match${matches.length!==1?'es':''}`;
+  if(matches.length===0){
+    list.innerHTML=`<div class="empty-state"><i class="bi bi-heart" style="color:var(--c-p)"></i><h4>No matches yet</h4><p>Start swiping to find your perfect roommate!</p></div>`;
+    return;
+  }
+  list.innerHTML=matches.map(id=>{
+    const u=DB.getUserById(id); if(!u) return '';
+    const score=calcScore(me,u);
+    const prefs=(u.preferences||[]).slice(0,2).map(p=>`<span class="chip chip-p" style="font-size:10.5px;">${p}</span>`).join('');
+    const r=28; const c=2*Math.PI*r; const fill=c*(score/100);
+    return `<div class="match-card" onclick="openChat('${u.id}')">
+      <div class="match-img" style="${u.avatar?`background:url('${u.avatar}') center/cover`:''}">
+        ${u.avatar?'':`👤`}
+        <div class="match-online"></div>
+      </div>
+      <div class="match-info">
+        <div class="match-name">${u.firstName} ${u.lastName}</div>
+        <div class="match-sub">💰 $${u.budget}/mo · 📍 ${u.location||'—'}</div>
+        <div class="match-tags">${prefs}</div>
+      </div>
+      <div class="match-score-ring">
+        <svg width="52" height="52" viewBox="0 0 60 60">
+          <circle cx="30" cy="30" r="${r}" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="4"/>
+          <circle cx="30" cy="30" r="${r}" fill="none" stroke="url(#rg${u.id})" stroke-width="4"
+            stroke-dasharray="${fill} ${c-fill}" stroke-linecap="round"/>
+          <defs><linearGradient id="rg${u.id}" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#6366f1"/>
+            <stop offset="100%" stop-color="#8b5cf6"/>
+          </linearGradient></defs>
+        </svg>
+        <div class="ring-text">${score}%</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ════════════════════════════════════════════
+   CHAT
+════════════════════════════════════════════ */
+function renderChatList() {
+  const me=DB.getCurrentUser(); if(!me) return;
+  const matches=me.matches||[];
+  const list=document.getElementById('chatList');
+  if(matches.length===0){
+    list.innerHTML=`<div class="empty-state"><i class="bi bi-chat-heart" style="color:var(--c-p)"></i><h4>No conversations yet</h4><p>Match with someone to start chatting!</p></div>`;
+    return;
+  }
+  const allMsgs=DB.getMessages();
+  list.innerHTML=matches.map(id=>{
+    const u=DB.getUserById(id); if(!u) return '';
+    const thread=allMsgs.filter(m=>(m.from===me.id&&m.to===id)||(m.from===id&&m.to===me.id));
+    const last=thread[thread.length-1];
+    const preview=last?(last.from===me.id?'You: ':'')+last.text:'Say hello! 👋';
+    const time=last?formatTime(last.ts):'';
+    const unread=thread.filter(m=>m.from===id&&m.to===me.id&&!m.read).length;
+    return `<div class="chat-item" onclick="openChat('${u.id}')">
+      <div class="chat-img" style="${u.avatar?`background:url('${u.avatar}') center/cover`:''}">
+        ${u.avatar?'':`👤`}
+      </div>
+      <div class="chat-meta">
+        <div class="chat-name">${u.firstName} ${u.lastName}</div>
+        <div class="chat-preview">${escHtml(preview)}</div>
+      </div>
+      <div class="chat-right">
+        <div class="chat-time">${time}</div>
+        ${unread>0?`<div class="unread-pill">${unread}</div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openChat(userId) {
+  activeChatId=userId;
+  const me=DB.getCurrentUser(); if(!me) return;
+  const other=DB.getUserById(userId); if(!other) return;
+  goToTab('messages');
+  document.getElementById('chatListView').style.display='none';
+  const cv=document.getElementById('chatView');
+  cv.style.display='flex'; cv.classList.add('active');
+  const hdAvatar=document.getElementById('chatHdrAvatar');
+  hdAvatar.style.background=other.avatar?`url('${other.avatar}') center/cover`:'var(--c-surface2)';
+  hdAvatar.textContent=other.avatar?'':'👤';
+  document.getElementById('chatHdrName').textContent=`${other.firstName} ${other.lastName}`;
+  renderMessages(); document.getElementById('msgInput').focus();
+  clearInterval(chatPollInterval);
+  chatPollInterval=setInterval(()=>{ if(activeChatId) renderMessages(); },2000);
+  simulateDemoReply(userId);
+}
+
+function closeChatView() {
+  document.getElementById('chatListView').style.display='';
+  const cv=document.getElementById('chatView');
+  cv.style.display='none'; cv.classList.remove('active');
+  activeChatId=null; clearInterval(chatPollInterval);
+}
+
+function renderMessages() {
+  const me=DB.getCurrentUser(); if(!me||!activeChatId) return;
+  const all=DB.getMessages();
+  let changed=false;
+  const thread=all.filter(m=>(m.from===me.id&&m.to===activeChatId)||(m.from===activeChatId&&m.to===me.id))
+    .sort((a,b)=>a.ts-b.ts);
+  thread.forEach(m=>{
+    if(m.from===activeChatId && m.to===me.id && !m.read){
+      m.read = true; changed = true;
+    }
+  });
+  if(changed) DB.saveMessages(all);
+  const area=document.getElementById('msgsArea');
+  const atBottom=area.scrollHeight-area.scrollTop<=area.clientHeight+60;
+  area.innerHTML=thread.length===0
+    ?`<div class="empty-state"><i class="bi bi-chat-heart"></i><h4>Start the conversation!</h4><p>Say hello 👋</p></div>`
+    :thread.map(m=>{
+        const mine=m.from===me.id;
+        const t=new Date(m.ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+        return `<div style="display:flex;flex-direction:column;align-items:${mine?'flex-end':'flex-start'};">
+          <div class="bubble ${mine?'sent':'recv'}">${escHtml(m.text)}</div>
+          <div class="msg-time">${t}</div>
+        </div>`;
+      }).join('');
+  if(atBottom||thread.length<=1) area.scrollTop=area.scrollHeight;
+}
+
+function sendMsg() {
+  const me=DB.getCurrentUser(); if(!me||!activeChatId) return;
+  const input=document.getElementById('msgInput');
+  const text=input.value.trim(); if(!text) return;
+  input.value='';
+  const msgs=DB.getMessages();
+  msgs.push({id:'m'+Date.now(),from:me.id,to:activeChatId,text,ts:Date.now()});
+  DB.saveMessages(msgs);
+  renderMessages(); renderChatList();
+  const panel=document.getElementById('panel-messages');
+  if(!panel.classList.contains('active')) document.getElementById('msgBadge').style.display='flex';
+}
+
+function simulateDemoReply(userId) {
+  const other=DB.getUserById(userId); if(!other||!other.isDemo) return;
+  if(replyScheduled[userId]) return;
+  const me=DB.getCurrentUser();
+  const existing=DB.getMessages().filter(m=>m.from===userId&&m.to===me?.id);
+  if(existing.length>0) return;
+  replyScheduled[userId]=true;
+  const replies=[
+    `Hi! I saw you matched with me. I'm looking to move in next month — does that work?`,
+    `Hey! Your profile looks amazing. Are you flexible on the budget?`,
+    `Hello! We have so many common interests! Would you like to meet for coffee? ☕`,
+    `Hi there! What's your timeline for finding a place?`,
+    `Hey! I'm really excited about this match! Tell me more about yourself 😊`
+  ];
+  setTimeout(()=>{
+    const msgs=DB.getMessages();
+    const currentUser=DB.getCurrentUser(); if(!currentUser) return;
+    const sent=msgs.filter(m=>m.from===currentUser.id&&m.to===userId);
+    if(sent.length===0){replyScheduled[userId]=false;return;}
+    msgs.push({id:'m'+Date.now(),from:userId,to:currentUser.id,text:replies[Math.floor(Math.random()*replies.length)],ts:Date.now()});
+    DB.saveMessages(msgs);
+    if(activeChatId===userId) renderMessages();
+    else document.getElementById('msgBadge').style.display='flex';
+    renderChatList();
+  },3000+Math.random()*2000);
+}
+
+/* ════════════════════════════════════════════
+   EXPLORE
+════════════════════════════════════════════ */
+function setExploreFilter(f, el) {
+  currentExploreFilter=f;
+  document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  renderExplore();
+}
+
+function renderExplore() {
+  const me=DB.getCurrentUser(); if(!me) return;
+  const q=(document.getElementById('exploreSearch')?.value||'').toLowerCase();
+  const all=DB.getUsers().filter(u=>u.id!==me.id&&u.profileCompleted);
+  const filtered=all.filter(u=>{
+    if(q && !(`${u.firstName} ${u.lastName} ${u.location}`.toLowerCase().includes(q))) return false;
+    if(currentExploreFilter!=='all' && !(u.preferences||[]).includes(currentExploreFilter)) return false;
+    return true;
+  });
+  const grid=document.getElementById('exploreGrid');
+  if(filtered.length===0){
+    grid.innerHTML=`<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--c-muted);">No results found</div>`;
+    return;
+  }
+  grid.innerHTML=filtered.map(u=>{
+    const score=calcScore(me,u);
+    const scoreColor=score>80?'var(--c-accent)':score>60?'var(--c-gold)':'var(--c-p3)';
+    return `<div class="explore-card" onclick="openChat('${u.id}')">
+      <div class="explore-img" style="${u.avatar?`background:url('${u.avatar}') center/cover`:''}">
+        ${u.avatar?'':`👤`}
+        <div class="explore-score" style="border-color:rgba(99,102,241,0.4);color:${scoreColor}">${score}%</div>
+      </div>
+      <div class="explore-info">
+        <div class="explore-name">${u.firstName} ${u.lastName}</div>
+        <div class="explore-sub">📍 ${u.location||'—'} · 💰 $${u.budget}/mo</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ════════════════════════════════════════════
+   PROFILE
+════════════════════════════════════════════ */
+function renderProfileForm() {
+  const me=DB.getCurrentUser(); if(!me) return;
+  document.getElementById('profileName').textContent=`${me.firstName} ${me.lastName}`;
+  document.getElementById('profileUname').textContent=`@${me.username}`;
+  document.getElementById('profileBio').value=me.bio||'';
+  document.getElementById('profileLocation').value=me.location||'';
+  document.getElementById('profileBudget').value=me.budget||700;
+  document.getElementById('budgetVal').textContent='$'+(me.budget||700);
+
+  const msgs=DB.getMessages();
+  document.getElementById('pStatMatches').textContent=(me.matches||[]).length;
+  document.getElementById('pStatLikes').textContent=(me.likes||[]).length;
+  document.getElementById('pStatMsgs').textContent=msgs.filter(m=>m.from===me.id||m.to===me.id).length;
+
+  document.querySelectorAll('#prefGrid .pref-tag').forEach(el=>{
+    el.classList.toggle('sel',(me.preferences||[]).includes(el.dataset.p));
+  });
+}
+
+document.addEventListener('click',e=>{
+  if(e.target.classList.contains('pref-tag')) e.target.classList.toggle('sel');
+});
+
+function saveProfile() {
+  const me=DB.getCurrentUser(); if(!me) return;
+  me.bio=document.getElementById('profileBio').value.trim();
+  me.location=document.getElementById('profileLocation').value.trim();
+  me.budget=parseInt(document.getElementById('profileBudget').value);
+  me.preferences=Array.from(document.querySelectorAll('#prefGrid .pref-tag.sel')).map(e=>e.dataset.p);
+  DB.updateUser(me);
+  toast('Profile saved! ✅');
+  renderCards();
+}
+
+/* ════════════════════════════════════════════
+   CELEBRATION
+════════════════════════════════════════════ */
+function showCelebration(other) {
+  const me=DB.getCurrentUser();
+  document.getElementById('celSub').textContent=`You and ${other.firstName} liked each other!`;
+  const a1=document.getElementById('celAvatar1');
+  const a2=document.getElementById('celAvatar2');
+  if(me?.avatar) a1.style.background=`url('${me.avatar}') center/cover`;
+  else a1.textContent='👤';
+  if(other.avatar) { a2.style.background=`url('${other.avatar}') center/cover`; a2.textContent=''; }
+  document.getElementById('celebration').classList.add('show');
+  fireConfetti();
+  renderMatches(); renderDashboard();
+}
+
+function closeCelebration() {
+  document.getElementById('celebration').classList.remove('show');
+  celebrationTarget=null;
+}
+
+function goToCelebrationChat() {
+  const id=celebrationTarget; closeCelebration();
+  if(id) openChat(id);
+}
+
+function fireConfetti() {
+  const colors=['#6366f1','#8b5cf6','#06d6a0','#f72585','#f59e0b','#ffffff'];
+  for(let i=0;i<60;i++) {
+    const el=document.createElement('div');
+    el.className='confetti-piece';
+    el.style.cssText=`
+      left:${Math.random()*100}vw;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      width:${6+Math.random()*8}px;
+      height:${6+Math.random()*8}px;
+      border-radius:${Math.random()>0.5?'50%':'2px'};
+      animation-duration:${2+Math.random()*1.5}s;
+      animation-delay:${Math.random()*0.5}s;
+    `;
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(),3500);
+  }
+}
+
+/* ════════════════════════════════════════════
+   NOTIFICATIONS (new feature)
+════════════════════════════════════════════ */
+function showNotifications() {
+  toast('🔔 3 new people liked your profile!');
+  document.getElementById('notifDot').style.display='none';
+}
+
+/* ════════════════════════════════════════════
+   UTILS
+════════════════════════════════════════════ */
+function toast(msg) {
+  const wrap=document.getElementById('toastWrap');
+  const el=document.createElement('div');
+  el.className='toast'; el.textContent=msg;
+  wrap.appendChild(el);
+  setTimeout(()=>{ el.classList.add('out'); setTimeout(()=>el.remove(),300); },3000);
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function formatTime(ts) {
+  const now=Date.now(), diff=now-ts;
+  if(diff<60000) return 'now';
+  if(diff<3600000) return Math.floor(diff/60000)+'m';
+  if(diff<86400000) return Math.floor(diff/3600000)+'h';
+  return new Date(ts).toLocaleDateString();
+}
+
+function viewProfile(id) {
+  const u = DB.getUserById(id);
+  if(!u) return;
+  const content = document.getElementById('profileModalContent');
+  const prefs = (u.preferences||[]).map(p=>`<span class="chip chip-p">${p}</span>`).join('');
+  content.innerHTML = `
+    <div style="text-align:center;margin-bottom:20px;">
+      <div style="width:90px;height:90px;border-radius:24px;background:${u.avatar?`url('${u.avatar}') center/cover`:'var(--c-surface3)'};margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:40px;">${u.avatar?'':'👤'}</div>
+      <h3 style="color:white;font-size:22px;margin-bottom:4px;">${u.firstName} ${u.lastName}</h3>
+      <div style="color:var(--c-muted2);font-size:14px;">📍 ${u.location||'—'} · 💰 $${u.budget}/mo</div>
+    </div>
+    <div style="background:var(--c-surface2);border-radius:16px;padding:16px;margin-bottom:16px;">
+      <div style="font-size:13px;color:var(--c-muted);margin-bottom:6px;">Bio</div>
+      <div style="font-size:14px;color:white;line-height:1.5;">${u.bio||'No bio available.'}</div>
+    </div>
+    <div style="background:var(--c-surface2);border-radius:16px;padding:16px;">
+      <div style="font-size:13px;color:var(--c-muted);margin-bottom:10px;">Lifestyle Preferences</div>
+      <div>${prefs||'<div style="font-size:14px;color:var(--c-muted2);">None specified</div>'}</div>
+    </div>
+  `;
+  document.getElementById('profileModal').classList.add('show');
+}
+
+function closeProfile(e) {
+  if(e.target.id==='profileModal') document.getElementById('profileModal').classList.remove('show');
+}
+
+/* ════════════════════════════════════════════
+   STARTUP
+════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', ()=>{
+  seedDemoUsers();
+  const session=DB.getSession();
+  if(session) {
+    const user=DB.getUserById(session.userId);
+    if(user){ enterApp(); return; }
+    DB.clearSession();
+  }
+  document.getElementById('notifDot').style.display='flex';
+});
+</script>
+</body>
+</html>
