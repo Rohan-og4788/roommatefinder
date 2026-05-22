@@ -158,6 +158,3 @@ Backend integration with PHP & MySQL
 Rohan Vyavahare
 B.Tech Student | Web Developer
 
-📄 License
-
-This project is for educational purposes only.
