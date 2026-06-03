@@ -1,160 +1,365 @@
-RoommateFinder 🏠
+# 🏠 RoomMate - Find Rooms & Roommates Effortlessly
 
-RoommateFinder is a web-based platform designed to help users find compatible roommates and shared accommodations easily. The platform allows users to create profiles, search for roommates based on preferences, and connect securely.
+RoomMate is a modern full-stack web application designed to help students, working professionals, and travelers find suitable rooms and compatible roommates. The platform simplifies the accommodation search process through smart filtering, detailed listings, secure communication, and an intuitive user experience.
 
-🚀 Features
-👤 User Registration & Login
-🏠 Create Roommate/Room Listings
-🔍 Search & Filter Roommates
-📍 Location-Based Search
-💬 Contact / Connect with Users
-📱 Responsive Design
-🔐 Secure Authentication
-🗄️ Database Integration
-🛠️ Technologies Used
+---
 
+## 🌟 Overview
 
-Frontend
-HTML5
-CSS3
-JavaScript
-Bootstrap
-Backend
-PHP
-Database
-MySQL
-Server
-XAMPP / Apache
-📂 Project Structure
-RoommateFinder/
+Finding a room or a compatible roommate can be challenging, especially when moving to a new city. RoomMate provides a centralized platform where users can:
+
+* Search available rooms
+* Find roommates with similar preferences
+* Post room listings
+* Manage accommodation details
+* Connect with potential roommates
+
+The platform aims to make housing discovery faster, safer, and more convenient.
+
+---
+
+## ✨ Key Features
+
+### 🏠 Room Listings
+
+* Post room availability
+* Upload room images
+* Add rent details
+* Mention amenities and facilities
+* Location-based listings
+
+### 👥 Roommate Finder
+
+* Create roommate profiles
+* Match based on preferences
+* View roommate requirements
+* Connect with potential roommates
+
+### 🔍 Advanced Search & Filters
+
+* Search by city
+* Filter by rent range
+* Filter by room type
+* Gender preferences
+* Amenities-based filtering
+
+### ❤️ Favorites & Saved Listings
+
+* Save favorite rooms
+* Bookmark roommate profiles
+* Quick access to saved searches
+
+### 💬 Communication System
+
+* Direct messaging
+* Contact listing owners
+* Inquiry management
+
+### 📱 Responsive Design
+
+* Mobile Friendly
+* Tablet Compatible
+* Desktop Optimized
+
+### 🔐 Authentication & Security
+
+* Secure Registration
+* Login & Logout
+* JWT Authentication
+* Protected Routes
+* User Profile Management
+
+---
+
+## 🚀 Tech Stack
+
+### Frontend
+
+* React.js
+* TypeScript
+* Tailwind CSS
+* Vite
+* Axios
+
+### Backend
+
+* Node.js
+* Express.js
+* TypeScript
+
+### Database
+
+* MongoDB
+* Prisma ORM
+
+### Authentication
+
+* JWT
+* bcrypt
+
+### Storage
+
+* Cloudinary
+
+### Development Tools
+
+* Git
+* GitHub
+* Postman
+* VS Code
+
+---
+
+## 📂 Project Structure
+
+```bash
+roommate/
 │
-├── index.php
-├── login.php
-├── register.php
-├── dashboard.php
-├── search.php
-├── profile.php
-├── db.php
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── hooks/
+│   │   ├── services/
+│   │   ├── layouts/
+│   │   └── assets/
+│   │
+│   └── package.json
 │
-├── assets/
-│   ├── css/
-│   ├── js/
-│   └── images/
+├── backend/
+│   ├── src/
+│   │   ├── controllers/
+│   │   ├── routes/
+│   │   ├── middleware/
+│   │   ├── models/
+│   │   └── config/
+│   │
+│   └── package.json
 │
-├── includes/
-│   ├── navbar.php
-│   └── footer.php
-│
-└── database/
-    └── roommatefinder.sql
-⚙️ Installation Guide
-1️⃣ Clone the Repository
-git clone https://github.com/your-username/RoommateFinder.git
-2️⃣ Move Project Folder
+├── screenshots/
+├── README.md
+└── .gitignore
+```
 
-Copy the project folder into:
+---
 
-C:\xampp\htdocs\
-3️⃣ Start XAMPP
+## 🌐 Live Demo
 
-Start:
+🔗 Live Website:
 
-Apache
-MySQL
-4️⃣ Create Database
+https://your-live-demo-link.com
 
-Open:
+---
 
-http://localhost/phpmyadmin
+## 🎥 Demo Video
 
-Create database:
+▶️ Watch Project Demo:
 
-roommatefinder_db
-5️⃣ Import SQL File
+https://your-demo-video-link.com
 
-Import:
+---
 
-roommatefinder.sql
-6️⃣ Configure Database Connection
+## 📸 Screenshots
 
-Update db.php:
+### 🏠 Landing Page
 
-$conn = new mysqli("localhost", "root", "", "roommatefinder_db");
-7️⃣ Run the Project
+![Landing Page](./screenshots/landing-page.png)
 
-Open in browser:
+### 🔍 Room Search
 
-http://localhost/RoommateFinder
-🗄️ Database Tables
-Users Table
-id
-name
-email
-password
-phone
-city
-Listings Table
-id
-user_id
-rent
-location
-room_type
-description
-Messages Table
-id
-sender_id
-receiver_id
-message
-🔐 Authentication
-Secure Login System
-Session Management
-Logout Functionality
-📸 Main Modules
-🏠 Home Page
+![Room Search](./screenshots/room-search.png)
 
-Displays featured listings and roommate recommendations.
+### 🏡 Room Details
 
-👤 User Dashboard
+![Room Details](./screenshots/room-details.png)
 
-Manage profile, listings, and messages.
+### 👥 Roommate Profiles
 
-🔍 Search System
+![Roommate Profiles](./screenshots/roommate-profiles.png)
 
-Filter roommates by:
+### ❤️ Saved Listings
 
-Budget
-Location
-Gender Preference
-Lifestyle
-💬 Messaging System
+![Saved Listings](./screenshots/saved-listings.png)
 
-Users can connect and chat securely.
+### 📱 Mobile Responsive View
 
-📱 Responsive Design
+![Mobile View](./screenshots/mobile-view.png)
 
-The website is fully responsive and works on:
+---
 
-Desktop
-Tablet
-Mobile Devices
-🚀 Future Improvements
-AI-based roommate matching
-Real-time chat system
-Google Maps integration
-Email notifications
-Profile verification
-🧠 Learning Outcomes
+## ⚙️ Installation
 
-This project helped in understanding:
+### Clone Repository
 
-Full-stack web development
-CRUD operations
-Database relationships
-Authentication systems
-Responsive UI design
-Backend integration with PHP & MySQL
-👨‍💻 Developed By
+```bash
+git clone https://github.com/your-username/roommate.git
+```
 
-Rohan Vyavahare
-B.Tech Student | Web Developer
+### Navigate to Project
 
+```bash
+cd roommate
+```
+
+### Install Frontend Dependencies
+
+```bash
+cd frontend
+npm install
+```
+
+### Install Backend Dependencies
+
+```bash
+cd ../backend
+npm install
+```
+
+### Configure Environment Variables
+
+Create a `.env` file inside the backend folder:
+
+```env
+PORT=5000
+
+DATABASE_URL=your_database_url
+
+JWT_SECRET=your_jwt_secret
+
+CLOUDINARY_CLOUD_NAME=your_cloud_name
+
+CLOUDINARY_API_KEY=your_api_key
+
+CLOUDINARY_API_SECRET=your_api_secret
+```
+
+### Start Backend
+
+```bash
+npm run dev
+```
+
+### Start Frontend
+
+```bash
+cd ../frontend
+npm run dev
+```
+
+---
+
+## 📡 Core Modules
+
+### Authentication Module
+
+* User Registration
+* User Login
+* Password Encryption
+* Session Management
+
+### Room Management Module
+
+* Add Listings
+* Edit Listings
+* Delete Listings
+* Upload Images
+
+### Roommate Matching Module
+
+* Profile Creation
+* Preference Matching
+* Recommendations
+
+### Search Module
+
+* Smart Filtering
+* Sorting Options
+* Location Search
+
+---
+
+## 🎯 Future Enhancements
+
+* 🤖 AI-Based Roommate Matching
+* 📍 Google Maps Integration
+* 💬 Real-Time Chat
+* 🔔 Push Notifications
+* 📅 Room Booking System
+* ⭐ Reviews & Ratings
+* 📊 User Analytics Dashboard
+* 🌙 Dark Mode
+* 📱 Mobile Application
+
+---
+
+## 🧪 Testing
+
+Run tests:
+
+```bash
+npm test
+```
+
+---
+
+## 🏆 Learning Outcomes
+
+This project demonstrates:
+
+* Full-Stack Web Development
+* REST API Development
+* Authentication & Authorization
+* Database Design
+* File Upload Management
+* Responsive UI Development
+* State Management
+* Secure Application Architecture
+
+---
+
+## 🤝 Contributing
+
+Contributions are welcome!
+
+1. Fork the repository
+2. Create a feature branch
+
+```bash
+git checkout -b feature/new-feature
+```
+
+3. Commit changes
+
+```bash
+git commit -m "Added new feature"
+```
+
+4. Push changes
+
+```bash
+git push origin feature/new-feature
+```
+
+5. Open a Pull Request
+
+---
+
+## 👨‍💻 Author
+
+**Rohan Vyavahare**
+
+GitHub: https://github.com/Rohan-og4788
+
+---
+
+## 📜 License
+
+This project is licensed under the MIT License.
+
+---
+
+## ⭐ Support
+
+If you found this project useful, please consider giving it a ⭐ on GitHub.
+
+Your support helps improve the project and encourages future development.
